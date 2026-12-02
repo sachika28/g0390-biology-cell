@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G0390: Biology Cell</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="badge">G0390</span>
+        <h1>Biology Cell</h1>
+        <span class="subtitle">Organelle Function &amp; Cell Repair</span>
+      </div>
+      <div class="controls-bar">
+        <button id="btn-field-guide" class="ui-btn secondary" type="button" title="Toggle Organelle Reference">
+          Field Guide
+        </button>
+        <button id="btn-mute" class="ui-btn secondary" type="button" title="Toggle Sound Effects">
+          Sound: ON
+        </button>
+        <button id="btn-restart" class="ui-btn primary" type="button" title="Restart Game (R)">
+          Restart
+        </button>
+      </div>
+    </header>
+
+    <section class="stage-wrap">
+      <canvas id="game-canvas" width="1024" height="620" aria-label="G0390 Biology Cell 2D Game Canvas"></canvas>
+
+      <aside id="field-guide-panel" class="field-guide hidden" aria-hidden="true">
+        <div class="fg-header">
+          <h2>Organelle Field Guide</h2>
+          <button id="btn-close-guide" class="fg-close" type="button" aria-label="Close Field Guide">&times;</button>
+        </div>
+        <ul class="fg-list">
+          <li><span class="dot nucleus"></span><div><strong>Nucleus</strong><p>Stores DNA and directs cellular activities like gene expression and growth.</p></div></li>
+          <li><span class="dot mitochondria"></span><div><strong>Mitochondria</strong><p>Generates ATP chemical energy through cellular respiration.</p></div></li>
+          <li><span class="dot ribosome"></span><div><strong>Ribosomes</strong><p>Translates mRNA instructions to synthesize proteins.</p></div></li>
+          <li><span class="dot er"></span><div><strong>Endoplasmic Reticulum</strong><p>Folds newly made proteins and synthesizes membrane lipids.</p></div></li>
+          <li><span class="dot golgi"></span><div><strong>Golgi Apparatus</strong><p>Modifies, sorts, and packages molecules into vesicles for shipping.</p></div></li>
+          <li><span class="dot lysosome"></span><div><strong>Lysosome</strong><p>Digests cellular waste, toxins, and damaged components with enzymes.</p></div></li>
+        </ul>
+      </aside>
+    </section>
+
+    <footer class="footer-bar">
+      <span><strong>Move:</strong> WASD / Arrow Keys or Click &amp; Hold</span>
+      <span><strong>Repair:</strong> Pilot Nano-Probe into the matching organelle</span>
+      <span><strong>Shortcut:</strong> Press <kbd>R</kbd> to Restart</span>
+    </footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
