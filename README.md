@@ -1,6 +1,6 @@
 # G0390: Biology Cell
 
-An educational single-screen 2D HTML5 Canvas & JavaScript game where you pilot a **Nano-Probe** inside a virtual eukaryotic cell and repair cellular systems by identifying organelle functions.
+An educational single-screen 2D HTML5 Canvas & JavaScript game where you pilot **your probe** inside a virtual eukaryotic cell and repair cellular systems by identifying organelle functions.
 
 ## How to Open & Play
 
@@ -16,7 +16,7 @@ Because the game uses plain HTML, CSS, and JavaScript with no build step or exte
 
 ## Gameplay & Levels
 
-- **Core Mechanic**: Read the diagnostic prompt at the bottom of the screen and pilot the Nano-Probe into the organelle responsible for that biological function. Colliding with the wrong organelle reduces **Cell Integrity** and explains that organelle's actual role.
+- **Core Mechanic**: Read the **Question** above the cell and pilot your probe into the organelle responsible for that biological function. Colliding with the wrong organelle reduces **Cell Health** and explains that organelle's actual role.
 - **Level 1 — Structured Tutorial**:
   - 90-second timer, 4 guided repairs (`Mitochondria`, `Nucleus`, `Ribosomes`, `Lysosome`).
   - Organelle labels remain visible and early prompts include tutorial hints.

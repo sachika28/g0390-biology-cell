@@ -4,7 +4,7 @@
   const LOGICAL_WIDTH = 1024;
   const LOGICAL_HEIGHT = 620;
 
-  const CELL_CENTER = { x: 512, y: 312 };
+  const CELL_CENTER = { x: 512, y: 388 };
   const CELL_RADIUS = { rx: 446, ry: 204 };
 
   const STATES = {
@@ -15,25 +15,25 @@
     GAME_OVER: "GAME_OVER",
   };
 
-  // Core organelle definitions used for rendering, diagnostics, and educational feedback
+  // Core organelle definitions used for rendering, questions, and educational feedback
   const ORGANELLE_DEFS = [
     {
       id: "nucleus",
       name: "Nucleus",
       x: 512,
-      y: 296,
+      y: 372,
       radius: 42,
       color: "#a855f7",
       glow: "rgba(168, 85, 247, 0.45)",
       shortRole: "Stores DNA & coordinates cell activities",
-      prompt: "DNA blueprint corrupted! Dock with the control center that stores genetic material and directs cell activity.",
+      prompt: "DNA blueprint corrupted! Move to the control center that stores genetic material and directs cell activity.",
       tutorialHint: "Look in the center for the large purple sphere containing the nucleolus.",
     },
     {
       id: "mitochondria",
       name: "Mitochondria",
       x: 222,
-      y: 232,
+      y: 308,
       radius: 36,
       color: "#f97316",
       glow: "rgba(249, 115, 22, 0.45)",
@@ -45,7 +45,7 @@
       id: "er",
       name: "Endoplasmic Reticulum",
       x: 295,
-      y: 410,
+      y: 486,
       radius: 37,
       color: "#14b8a6",
       glow: "rgba(20, 184, 166, 0.45)",
@@ -57,7 +57,7 @@
       id: "ribosome",
       name: "Ribosomes",
       x: 742,
-      y: 228,
+      y: 304,
       radius: 34,
       color: "#38bdf8",
       glow: "rgba(56, 189, 248, 0.45)",
@@ -69,7 +69,7 @@
       id: "golgi",
       name: "Golgi Apparatus",
       x: 792,
-      y: 400,
+      y: 476,
       radius: 36,
       color: "#22c55e",
       glow: "rgba(34, 197, 94, 0.45)",
@@ -81,12 +81,12 @@
       id: "lysosome",
       name: "Lysosome",
       x: 512,
-      y: 458,
+      y: 534,
       radius: 33,
       color: "#ec4899",
       glow: "rgba(236, 72, 153, 0.45)",
       shortRole: "Digests waste & damaged debris",
-      prompt: "Cellular debris is piling up! Dock with the enzyme-filled recycling vesicle that breaks down waste.",
+      prompt: "Cellular debris is piling up! Move to the enzyme-filled recycling sac that breaks down waste.",
       tutorialHint: "Look bottom-center for the bright magenta sphere filled with digestive granules.",
     },
   ];
@@ -281,9 +281,9 @@
       {
         id: "p1",
         type: "sweeperH",
-        baseY: 222,
+        baseY: 298,
         x: 340,
-        y: 222,
+        y: 298,
         vx: 132,
         amp: 26,
         freq: 2.3,
@@ -294,9 +294,9 @@
       {
         id: "p2",
         type: "sweeperH",
-        baseY: 416,
+        baseY: 492,
         x: 680,
-        y: 416,
+        y: 492,
         vx: -138,
         amp: 24,
         freq: 2.5,
@@ -308,13 +308,13 @@
         id: "p3",
         type: "figure8",
         cx: 625,
-        cy: 315,
+        cy: 391,
         rx: 115,
         ry: 135,
         speed: 1.25,
         t: 0.4,
         x: 625,
-        y: 315,
+        y: 391,
         radius: 14,
         rot: 0,
       },
@@ -322,13 +322,13 @@
         id: "p4",
         type: "orbit",
         cx: 395,
-        cy: 312,
+        cy: 388,
         rx: 108,
         ry: 122,
         speed: -1.35,
         t: 2.1,
         x: 395,
-        y: 312,
+        y: 388,
         radius: 14,
         rot: 0,
       },
@@ -337,7 +337,7 @@
     state.stressZones = [
       {
         x: 365,
-        y: 265,
+        y: 341,
         radius: 56,
         cycleOffset: 0,
         idleDur: 3.2,
@@ -348,7 +348,7 @@
       },
       {
         x: 655,
-        y: 360,
+        y: 436,
         radius: 56,
         cycleOffset: 3.5,
         idleDur: 3.2,
@@ -404,7 +404,7 @@
 
     setFeedback(
       levelNum === 1
-        ? "Tutorial Active: Pilot the Nano-Probe to the organelle matching the diagnostic prompt!"
+        ? "Tutorial Active: Pilot your probe to the organelle matching the question!"
         : "Pathogen Surge! Watch out for viral spores and pulsing acid stress zones.",
       "#38bdf8",
       4.0
@@ -465,7 +465,7 @@
 
     if (state.integrity <= 0) {
       state.integrity = 0;
-      state.failureReason = reasonText || "Cell membrane integrity collapsed to 0%.";
+      state.failureReason = reasonText || "Cell health dropped to 0%.";
       state.screen = STATES.GAME_OVER;
       AudioFX.gameOver();
     }
@@ -526,13 +526,13 @@
       spawnParticles(org.x, org.y, "#ef4444", 16, 130);
       spawnFloatingText(org.x, org.y - org.radius - 8, `-${cfg.wrongPenalty}% WRONG`, "#f87171");
       setFeedback(
-        `Incorrect: ${org.name} (${org.shortRole.toLowerCase()}). Check the diagnostic prompt!`,
+        `Incorrect: ${org.name} (${org.shortRole.toLowerCase()}). Check the question!`,
         "#f87171",
         3.4
       );
       applyDamage(
         cfg.wrongPenalty,
-        `Critical misdiagnosis at the ${org.name} drained cell integrity.`,
+        `Wrong match at the ${org.name} drained cell health.`,
         nx * 240,
         ny * 240
       );
@@ -663,10 +663,10 @@
             const ny = (state.probe.y - p.y) / (dist || 1);
             spawnParticles(state.probe.x, state.probe.y, "#ef4444", 18, 160);
             spawnFloatingText(state.probe.x, state.probe.y - 20, "-15% PATHOGEN", "#f87171");
-            setFeedback("Pathogen collision! Steer around viral spores while diagnosing.", "#f87171", 2.5);
+            setFeedback("Pathogen collision! Steer around viral spores while answering.", "#f87171", 2.5);
             applyDamage(
               15,
-              "Viral pathogens overwhelmed the Nano-Probe and ruptured the cell.",
+              "Viral pathogens overwhelmed your probe and ruptured the cell.",
               nx * 290,
               ny * 290
             );
@@ -1167,7 +1167,7 @@
       ctx.closePath();
       ctx.fill();
 
-      // Nano-Probe chassis
+      // Your probe chassis
       ctx.fillStyle = "#e0f2fe";
       ctx.strokeStyle = "#0ea5e9";
       ctx.lineWidth = 2.8;
@@ -1213,55 +1213,80 @@
     }
   }
 
+  function drawWrappedText(text, x, y, maxWidth, lineHeight, maxLines = 2) {
+    const words = text.split(" ");
+    let line = "";
+    let lineCount = 0;
+
+    for (let i = 0; i < words.length; i++) {
+      const testLine = line ? `${line} ${words[i]}` : words[i];
+      if (ctx.measureText(testLine).width > maxWidth && line) {
+        ctx.fillText(line, x, y + lineCount * lineHeight);
+        lineCount += 1;
+        line = words[i];
+        if (lineCount >= maxLines - 1) {
+          const rest = words.slice(i).join(" ");
+          ctx.fillText(rest, x, y + lineCount * lineHeight);
+          return;
+        }
+      } else {
+        line = testLine;
+      }
+    }
+    if (line) {
+      ctx.fillText(line, x, y + lineCount * lineHeight);
+    }
+  }
+
   function drawHUD() {
     const cfg = LEVEL_CONFIGS[state.level];
 
     // Top HUD Strip
-    ctx.fillStyle = "rgba(8, 21, 33, 0.92)";
-    ctx.fillRect(0, 0, LOGICAL_WIDTH, 58);
+    ctx.fillStyle = "rgba(8, 21, 33, 0.94)";
+    ctx.fillRect(0, 0, LOGICAL_WIDTH, 54);
     ctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(0, 58);
-    ctx.lineTo(LOGICAL_WIDTH, 58);
+    ctx.moveTo(0, 54);
+    ctx.lineTo(LOGICAL_WIDTH, 54);
     ctx.stroke();
 
     // Level pill
     ctx.fillStyle = state.level === 1 ? "rgba(56, 189, 248, 0.18)" : "rgba(249, 115, 22, 0.2)";
-    drawRoundedRect(16, 12, 224, 34, 8);
+    drawRoundedRect(16, 10, 224, 34, 8);
     ctx.fill();
     ctx.fillStyle = state.level === 1 ? "#7dd3fc" : "#fdba74";
     ctx.font = "700 13px Inter, sans-serif";
     ctx.textAlign = "left";
-    ctx.fillText(cfg.title, 28, 34);
+    ctx.fillText(cfg.title, 28, 32);
 
     // Repairs progress
     const totalRepairs = state.repairQueue.length || (cfg.queue ? cfg.queue.length : ORGANELLE_DEFS.length);
     ctx.fillStyle = "#93b5cb";
     ctx.font = "600 11px Inter, sans-serif";
-    ctx.fillText("REPAIRS", 262, 22);
+    ctx.fillText("REPAIRS", 262, 20);
     ctx.fillStyle = "#eaf6ff";
     ctx.font = "800 16px Inter, sans-serif";
-    ctx.fillText(`${state.repairIndex} / ${totalRepairs}`, 262, 42);
+    ctx.fillText(`${state.repairIndex} / ${totalRepairs}`, 262, 40);
 
-    // Cell Integrity bar
+    // Cell Health bar
     ctx.fillStyle = "#93b5cb";
     ctx.font = "600 11px Inter, sans-serif";
-    ctx.fillText("CELL INTEGRITY", 362, 22);
+    ctx.fillText("CELL HEALTH", 362, 20);
 
     ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
-    drawRoundedRect(362, 28, 190, 14, 7);
+    drawRoundedRect(362, 26, 190, 14, 7);
     ctx.fill();
 
     const pct = Math.max(0, Math.min(1, state.integrity / 100));
     ctx.fillStyle = pct > 0.55 ? "#22c55e" : pct > 0.28 ? "#f59e0b" : "#ef4444";
     if (pct > 0) {
-      drawRoundedRect(362, 28, Math.max(10, 190 * pct), 14, 7);
+      drawRoundedRect(362, 26, Math.max(10, 190 * pct), 14, 7);
       ctx.fill();
     }
     ctx.fillStyle = "#eaf6ff";
     ctx.font = "700 12px Inter, sans-serif";
-    ctx.fillText(`${Math.round(state.integrity)}%`, 562, 40);
+    ctx.fillText(`${Math.round(state.integrity)}%`, 562, 38);
 
     // Timer
     const mins = Math.floor(state.timeLeft / 60);
@@ -1269,33 +1294,33 @@
     const timeStr = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
     ctx.fillStyle = "#93b5cb";
     ctx.font = "600 11px Inter, sans-serif";
-    ctx.fillText("TIMER", 640, 22);
+    ctx.fillText("TIMER", 640, 20);
     ctx.fillStyle = state.timeLeft <= 15 ? "#f87171" : "#eaf6ff";
     ctx.font = "800 16px Inter, sans-serif";
-    ctx.fillText(timeStr, 640, 42);
+    ctx.fillText(timeStr, 640, 40);
 
     // Score & Streak
     ctx.fillStyle = "#93b5cb";
     ctx.font = "600 11px Inter, sans-serif";
-    ctx.fillText("SCORE", 745, 22);
+    ctx.fillText("SCORE", 745, 20);
     ctx.fillStyle = "#4ade80";
     ctx.font = "800 16px Inter, sans-serif";
-    ctx.fillText(`${state.score}`, 745, 42);
+    ctx.fillText(`${state.score}`, 745, 40);
 
     ctx.fillStyle = "#93b5cb";
     ctx.font = "600 11px Inter, sans-serif";
-    ctx.fillText("STREAK", 855, 22);
+    ctx.fillText("STREAK", 855, 20);
     ctx.fillStyle = state.streak >= 2 ? "#fbbf24" : "#eaf6ff";
     ctx.font = "800 16px Inter, sans-serif";
-    ctx.fillText(`x${state.streak}`, 855, 42);
+    ctx.fillText(`x${state.streak}`, 855, 40);
 
-    // Bottom Diagnostic Prompt Banner
-    ctx.fillStyle = "rgba(8, 21, 33, 0.94)";
-    ctx.fillRect(0, 534, LOGICAL_WIDTH, 86);
+    // Question Banner above the cell (with 20px gap before cell membrane at y=184)
+    ctx.fillStyle = "rgba(8, 21, 33, 0.92)";
+    ctx.fillRect(0, 54, LOGICAL_WIDTH, 110);
     ctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
     ctx.beginPath();
-    ctx.moveTo(0, 534);
-    ctx.lineTo(LOGICAL_WIDTH, 534);
+    ctx.moveTo(0, 164);
+    ctx.lineTo(LOGICAL_WIDTH, 164);
     ctx.stroke();
 
     const targetId = getCurrentTargetId();
@@ -1305,30 +1330,30 @@
       ctx.fillStyle = "#38bdf8";
       ctx.font = "800 12px Inter, sans-serif";
       ctx.textAlign = "left";
-      ctx.fillText("DIAGNOSTIC TARGET — IDENTIFY ORGANELLE FUNCTION:", 20, 556);
+      ctx.fillText("QUESTION", 20, 74);
 
       ctx.fillStyle = "#f8fafc";
-      ctx.font = "600 14.5px Inter, sans-serif";
-      ctx.fillText(targetOrg.prompt, 20, 579);
+      ctx.font = "600 20px Inter, sans-serif";
+      drawWrappedText(targetOrg.prompt, 20, 100, LOGICAL_WIDTH - 40, 24, 2);
 
       // Show tutorial hint for first 2 steps of Level 1, or live feedback toast
       if (state.feedback.timer > 0) {
         ctx.fillStyle = state.feedback.color;
         ctx.font = "600 12.5px Inter, sans-serif";
-        ctx.fillText(state.feedback.text, 20, 603);
+        ctx.fillText(state.feedback.text, 20, 152);
       } else if (state.level === 1 && state.repairIndex < 2) {
         ctx.fillStyle = "#fde047";
         ctx.font = "600 12.5px Inter, sans-serif";
-        ctx.fillText(`Tutorial Hint: ${targetOrg.tutorialHint}`, 20, 603);
+        ctx.fillText(`Tutorial Hint: ${targetOrg.tutorialHint}`, 20, 152);
       } else {
         ctx.fillStyle = "#93b5cb";
         ctx.font = "500 12.5px Inter, sans-serif";
         ctx.fillText(
           state.level === 2
             ? "Labels hidden in Level 2 — rely on organelle shape & function (or open Field Guide)."
-            : "Pilot the Nano-Probe into the matching organelle to repair it.",
+            : "Pilot your probe into the matching organelle to repair it.",
           20,
-          603
+          152
         );
       }
     }
@@ -1384,8 +1409,8 @@
 
       ctx.fillStyle = "#cbd5e1";
       ctx.font = "500 15px Inter, sans-serif";
-      ctx.fillText("Pilot the Nano-Probe through a living virtual cell.", LOGICAL_WIDTH / 2, cy + 125);
-      ctx.fillText("Read each diagnostic alert and dock with the organelle", LOGICAL_WIDTH / 2, cy + 150);
+      ctx.fillText("Pilot your probe through a living virtual cell.", LOGICAL_WIDTH / 2, cy + 125);
+      ctx.fillText("Read each question and move to the organelle", LOGICAL_WIDTH / 2, cy + 150);
       ctx.fillText("that performs the needed biological function.", LOGICAL_WIDTH / 2, cy + 175);
 
       ctx.fillStyle = "#93b5cb";
@@ -1405,7 +1430,7 @@
 
       ctx.fillStyle = "#cbd5e1";
       ctx.font = "500 15px Inter, sans-serif";
-      ctx.fillText(`Current Score: ${state.score}   |   Cell Integrity: ${Math.round(state.integrity)}%`, LOGICAL_WIDTH / 2, cy + 135);
+      ctx.fillText(`Current Score: ${state.score}   |   Cell Health: ${Math.round(state.integrity)}%`, LOGICAL_WIDTH / 2, cy + 135);
       ctx.fillText("Next up: Level 2 — Pathogen Surge", LOGICAL_WIDTH / 2, cy + 174);
       ctx.fillStyle = "#fdba74";
       ctx.font = "500 14px Inter, sans-serif";
@@ -1428,8 +1453,8 @@
       ctx.fillStyle = "#e2f1ff";
       ctx.font = "600 16px Inter, sans-serif";
       ctx.fillText(`Final Score: ${state.score}`, LOGICAL_WIDTH / 2, cy + 142);
-      ctx.fillText(`Diagnostic Accuracy: ${accuracy}%   |   Best Streak: x${state.bestStreak}`, LOGICAL_WIDTH / 2, cy + 174);
-      ctx.fillText(`Remaining Integrity: ${Math.round(state.integrity)}%`, LOGICAL_WIDTH / 2, cy + 206);
+      ctx.fillText(`Accuracy: ${accuracy}%   |   Best Streak: x${state.bestStreak}`, LOGICAL_WIDTH / 2, cy + 174);
+      ctx.fillText(`Remaining Cell Health: ${Math.round(state.integrity)}%`, LOGICAL_WIDTH / 2, cy + 206);
 
       drawOverlayButton("play_again", "Play Again (Enter)", LOGICAL_WIDTH / 2 - 115, cy + 262, 230, 46, true);
     } else if (state.screen === STATES.GAME_OVER) {
@@ -1443,7 +1468,7 @@
 
       ctx.fillStyle = "#fecaca";
       ctx.font = "500 15px Inter, sans-serif";
-      ctx.fillText(state.failureReason || "Cell integrity collapsed.", LOGICAL_WIDTH / 2, cy + 142);
+      ctx.fillText(state.failureReason || "Cell health dropped to 0%.", LOGICAL_WIDTH / 2, cy + 142);
 
       ctx.fillStyle = "#cbd5e1";
       ctx.font = "600 15px Inter, sans-serif";
