@@ -29,12 +29,12 @@ body {
 
 .app-shell {
   height: 100vh;
-  max-width: 1120px;
+  width: 100%;
   margin: 0 auto;
-  padding: 10px 16px;
+  padding: 6px 10px;
   display: grid;
   grid-template-rows: auto 1fr auto;
-  gap: 8px;
+  gap: 6px;
 }
 
 .top-bar {
@@ -74,7 +74,7 @@ body {
 
 .subtitle {
   color: var(--text-muted);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   border-left: 1px solid rgba(147, 181, 203, 0.25);
   padding-left: 10px;
 }
@@ -89,7 +89,7 @@ body {
   border: 1px solid transparent;
   border-radius: 8px;
   padding: 6px 12px;
-  font-size: 0.84rem;
+  font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
   transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
@@ -131,9 +131,9 @@ body {
 }
 
 #game-canvas {
-  width: min(100%, calc((100vh - 126px) * 1024 / 620));
+  width: min(100%, calc((100vh - 110px) * 1024 / 620));
   height: auto;
-  max-width: 1024px;
+  max-width: 100%;
   aspect-ratio: 1024 / 620;
   display: block;
   border-radius: 14px;
@@ -200,7 +200,7 @@ body {
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   line-height: 1.35;
 }
 
@@ -236,7 +236,7 @@ body {
   gap: 12px;
   flex-wrap: wrap;
   padding: 6px 14px;
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   color: var(--text-muted);
   background: rgba(10, 22, 34, 0.78);
   border: 1px solid rgba(94, 211, 243, 0.14);

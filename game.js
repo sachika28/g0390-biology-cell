@@ -4,8 +4,8 @@
   const LOGICAL_WIDTH = 1024;
   const LOGICAL_HEIGHT = 620;
 
-  const CELL_CENTER = { x: 512, y: 388 };
-  const CELL_RADIUS = { rx: 446, ry: 204 };
+  const CELL_CENTER = { x: 512, y: 394 };
+  const CELL_RADIUS = { rx: 494, ry: 212 };
 
   const STATES = {
     MENU: "MENU",
@@ -21,8 +21,8 @@
       id: "nucleus",
       name: "Nucleus",
       x: 512,
-      y: 372,
-      radius: 42,
+      y: 376,
+      radius: 44,
       color: "#a855f7",
       glow: "rgba(168, 85, 247, 0.45)",
       shortRole: "Stores DNA & coordinates cell activities",
@@ -32,9 +32,9 @@
     {
       id: "mitochondria",
       name: "Mitochondria",
-      x: 222,
-      y: 308,
-      radius: 36,
+      x: 190,
+      y: 294,
+      radius: 38,
       color: "#f97316",
       glow: "rgba(249, 115, 22, 0.45)",
       shortRole: "Generates ATP chemical energy",
@@ -44,9 +44,9 @@
     {
       id: "er",
       name: "Endoplasmic Reticulum",
-      x: 295,
-      y: 486,
-      radius: 37,
+      x: 245,
+      y: 494,
+      radius: 38,
       color: "#14b8a6",
       glow: "rgba(20, 184, 166, 0.45)",
       shortRole: "Folds proteins & synthesizes lipids",
@@ -56,9 +56,9 @@
     {
       id: "ribosome",
       name: "Ribosomes",
-      x: 742,
-      y: 304,
-      radius: 34,
+      x: 805,
+      y: 290,
+      radius: 36,
       color: "#38bdf8",
       glow: "rgba(56, 189, 248, 0.45)",
       shortRole: "Synthesizes proteins from mRNA",
@@ -68,9 +68,9 @@
     {
       id: "golgi",
       name: "Golgi Apparatus",
-      x: 792,
-      y: 476,
-      radius: 36,
+      x: 825,
+      y: 488,
+      radius: 38,
       color: "#22c55e",
       glow: "rgba(34, 197, 94, 0.45)",
       shortRole: "Modifies, sorts & ships vesicles",
@@ -81,8 +81,8 @@
       id: "lysosome",
       name: "Lysosome",
       x: 512,
-      y: 534,
-      radius: 33,
+      y: 540,
+      radius: 34,
       color: "#ec4899",
       glow: "rgba(236, 72, 153, 0.45)",
       shortRole: "Digests waste & damaged debris",
@@ -226,11 +226,11 @@
       timer: 0,
     },
     probe: {
-      x: 135,
-      y: 312,
+      x: 106,
+      y: 394,
       vx: 0,
       vy: 0,
-      radius: 15,
+      radius: 30,
       angle: 0,
       invulnTimer: 0,
       collisionCooldown: 0,
@@ -389,7 +389,7 @@
       ? cfg.queue.slice()
       : shuffleArray(ORGANELLE_DEFS.map((o) => o.id));
 
-    state.probe.x = 132;
+    state.probe.x = 106;
     state.probe.y = CELL_CENTER.y;
     state.probe.vx = 0;
     state.probe.vy = 0;
@@ -618,7 +618,7 @@
     }
 
     // Probe trail
-    state.probe.trail.push({ x: state.probe.x, y: state.probe.y, life: 0.25 });
+    state.probe.trail.push({ x: state.probe.x, y: state.probe.y, life: 0.42, maxLife: 0.42 });
     for (let i = state.probe.trail.length - 1; i >= 0; i--) {
       state.probe.trail[i].life -= dt;
       if (state.probe.trail[i].life <= 0) {
@@ -864,9 +864,9 @@
         ctx.stroke();
 
         ctx.fillStyle = "#fde68a";
-        ctx.font = "bold 11px Inter, sans-serif";
+        ctx.font = "bold 14px Inter, sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText("SURGE SOON", z.x, z.y + 4);
+        ctx.fillText("SURGE SOON", z.x, z.y + 5);
         ctx.restore();
       } else {
         ctx.save();
@@ -882,9 +882,9 @@
         ctx.stroke();
 
         ctx.fillStyle = "#fecaca";
-        ctx.font = "bold 11px Inter, sans-serif";
+        ctx.font = "bold 14px Inter, sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText("ACID SURGE!", z.x, z.y + 4);
+        ctx.fillText("ACID SURGE!", z.x, z.y + 5);
         ctx.restore();
       }
     }
@@ -1118,15 +1118,15 @@
       // Show organelle name in Level 1 (tutorial) or after discovery in Level 2
       if (cfg.showLabels || state.revealedIds.has(org.id)) {
         ctx.save();
-        ctx.font = "600 12px Inter, sans-serif";
-        const labelW = ctx.measureText(org.name).width + 14;
-        const ly = org.y + org.radius + 15;
-        ctx.fillStyle = "rgba(6, 18, 28, 0.84)";
-        drawRoundedRect(org.x - labelW / 2, ly - 11, labelW, 18, 6);
+        ctx.font = "600 14px Inter, sans-serif";
+        const labelW = ctx.measureText(org.name).width + 18;
+        const ly = org.y + org.radius + 16;
+        ctx.fillStyle = "rgba(6, 18, 28, 0.88)";
+        drawRoundedRect(org.x - labelW / 2, ly - 13, labelW, 22, 6);
         ctx.fill();
         ctx.fillStyle = isRepaired ? "#86efac" : "#e2f1ff";
         ctx.textAlign = "center";
-        ctx.fillText(org.name, org.x, ly + 2);
+        ctx.fillText(org.name, org.x, ly + 3);
         ctx.restore();
       }
     }
@@ -1178,13 +1178,24 @@
   }
 
   function drawProbe() {
-    // Motion trail
+    const r = state.probe.radius;
+
+    // Glowing motion trail
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
     for (const t of state.probe.trail) {
-      ctx.fillStyle = `rgba(56, 189, 248, ${t.life * 1.1})`;
+      const ratio = Math.max(0, t.life / (t.maxLife || 0.42));
+      const glowRadius = r * (0.55 + ratio * 0.65);
+      const grad = ctx.createRadialGradient(t.x, t.y, 1, t.x, t.y, glowRadius);
+      grad.addColorStop(0, `rgba(125, 211, 252, ${ratio * 0.55})`);
+      grad.addColorStop(0.5, `rgba(56, 189, 248, ${ratio * 0.3})`);
+      grad.addColorStop(1, "rgba(16, 185, 129, 0)");
+      ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(t.x, t.y, state.probe.radius * (t.life / 0.25) * 0.55, 0, Math.PI * 2);
+      ctx.arc(t.x, t.y, glowRadius, 0, Math.PI * 2);
       ctx.fill();
     }
+    ctx.restore();
 
     const blinkSkip =
       state.probe.invulnTimer > 0 && Math.floor(state.elapsed * 16) % 2 === 0;
@@ -1194,40 +1205,44 @@
     ctx.rotate(state.probe.angle);
 
     if (state.probe.invulnTimer > 0) {
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.7)";
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.75)";
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(0, 0, state.probe.radius + 6, 0, Math.PI * 2);
+      ctx.arc(0, 0, r + 9, 0, Math.PI * 2);
       ctx.stroke();
     }
 
     if (!blinkSkip) {
+      ctx.shadowColor = "rgba(56, 189, 248, 0.75)";
+      ctx.shadowBlur = 14;
+
       // Thruster flame
       ctx.fillStyle = "#38bdf8";
       ctx.beginPath();
-      ctx.moveTo(-state.probe.radius + 2, -5);
-      ctx.lineTo(-state.probe.radius - 9 - Math.random() * 4, 0);
-      ctx.lineTo(-state.probe.radius + 2, 5);
+      ctx.moveTo(-r + 4, -10);
+      ctx.lineTo(-r - 18 - Math.random() * 8, 0);
+      ctx.lineTo(-r + 4, 10);
       ctx.closePath();
       ctx.fill();
 
-      // Your probe chassis
+      // Your probe chassis (2x scaled)
       ctx.fillStyle = "#e0f2fe";
       ctx.strokeStyle = "#0ea5e9";
-      ctx.lineWidth = 2.8;
+      ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.moveTo(state.probe.radius + 2, 0);
-      ctx.lineTo(-state.probe.radius + 3, -11);
-      ctx.lineTo(-state.probe.radius + 7, 0);
-      ctx.lineTo(-state.probe.radius + 3, 11);
+      ctx.moveTo(r + 4, 0);
+      ctx.lineTo(-r + 6, -22);
+      ctx.lineTo(-r + 14, 0);
+      ctx.lineTo(-r + 6, 22);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
       // Core sensor eye
+      ctx.shadowBlur = 0;
       ctx.fillStyle = "#10b981";
       ctx.beginPath();
-      ctx.arc(2, 0, 4.2, 0, Math.PI * 2);
+      ctx.arc(4, 0, 8, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -1287,50 +1302,50 @@
 
     // Top HUD Strip
     ctx.fillStyle = "rgba(8, 21, 33, 0.94)";
-    ctx.fillRect(0, 0, LOGICAL_WIDTH, 54);
+    ctx.fillRect(0, 0, LOGICAL_WIDTH, 58);
     ctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(0, 54);
-    ctx.lineTo(LOGICAL_WIDTH, 54);
+    ctx.moveTo(0, 58);
+    ctx.lineTo(LOGICAL_WIDTH, 58);
     ctx.stroke();
 
     // Level pill
     ctx.fillStyle = state.level === 1 ? "rgba(56, 189, 248, 0.18)" : "rgba(249, 115, 22, 0.2)";
-    drawRoundedRect(16, 10, 224, 34, 8);
+    drawRoundedRect(16, 11, 244, 36, 8);
     ctx.fill();
     ctx.fillStyle = state.level === 1 ? "#7dd3fc" : "#fdba74";
-    ctx.font = "700 13px Inter, sans-serif";
+    ctx.font = "700 14px Inter, sans-serif";
     ctx.textAlign = "left";
-    ctx.fillText(cfg.title, 28, 32);
+    ctx.fillText(cfg.title, 28, 34);
 
     // Repairs progress
     const totalRepairs = state.repairQueue.length || (cfg.queue ? cfg.queue.length : ORGANELLE_DEFS.length);
     ctx.fillStyle = "#93b5cb";
-    ctx.font = "600 11px Inter, sans-serif";
-    ctx.fillText("REPAIRS", 262, 20);
+    ctx.font = "700 14px Inter, sans-serif";
+    ctx.fillText("REPAIRS", 278, 22);
     ctx.fillStyle = "#eaf6ff";
     ctx.font = "800 16px Inter, sans-serif";
-    ctx.fillText(`${state.repairIndex} / ${totalRepairs}`, 262, 40);
+    ctx.fillText(`${state.repairIndex} / ${totalRepairs}`, 278, 44);
 
     // Cell Health bar
     ctx.fillStyle = "#93b5cb";
-    ctx.font = "600 11px Inter, sans-serif";
-    ctx.fillText("CELL HEALTH", 362, 20);
+    ctx.font = "700 14px Inter, sans-serif";
+    ctx.fillText("CELL HEALTH", 376, 22);
 
     ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
-    drawRoundedRect(362, 26, 190, 14, 7);
+    drawRoundedRect(376, 29, 175, 14, 7);
     ctx.fill();
 
     const pct = Math.max(0, Math.min(1, state.integrity / 100));
     ctx.fillStyle = pct > 0.55 ? "#22c55e" : pct > 0.28 ? "#f59e0b" : "#ef4444";
     if (pct > 0) {
-      drawRoundedRect(362, 26, Math.max(10, 190 * pct), 14, 7);
+      drawRoundedRect(376, 29, Math.max(10, 175 * pct), 14, 7);
       ctx.fill();
     }
     ctx.fillStyle = "#eaf6ff";
-    ctx.font = "700 12px Inter, sans-serif";
-    ctx.fillText(`${Math.round(state.integrity)}%`, 562, 38);
+    ctx.font = "700 14px Inter, sans-serif";
+    ctx.fillText(`${Math.round(state.integrity)}%`, 560, 42);
 
     // Timer (shown on timed levels such as Level 2; omitted on Level 1)
     if (cfg.duration !== null) {
@@ -1338,35 +1353,35 @@
       const secs = Math.floor(state.timeLeft % 60);
       const timeStr = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
       ctx.fillStyle = "#93b5cb";
-      ctx.font = "600 11px Inter, sans-serif";
-      ctx.fillText("TIMER", 640, 20);
+      ctx.font = "700 14px Inter, sans-serif";
+      ctx.fillText("TIMER", 632, 22);
       ctx.fillStyle = state.timeLeft <= 15 ? "#f87171" : "#eaf6ff";
       ctx.font = "800 16px Inter, sans-serif";
-      ctx.fillText(timeStr, 640, 40);
+      ctx.fillText(timeStr, 632, 44);
     }
 
     // Score & Streak
     ctx.fillStyle = "#93b5cb";
-    ctx.font = "600 11px Inter, sans-serif";
-    ctx.fillText("SCORE", 745, 20);
+    ctx.font = "700 14px Inter, sans-serif";
+    ctx.fillText("SCORE", 738, 22);
     ctx.fillStyle = "#4ade80";
     ctx.font = "800 16px Inter, sans-serif";
-    ctx.fillText(`${state.score}`, 745, 40);
+    ctx.fillText(`${state.score}`, 738, 44);
 
     ctx.fillStyle = "#93b5cb";
-    ctx.font = "600 11px Inter, sans-serif";
-    ctx.fillText("STREAK", 855, 20);
+    ctx.font = "700 14px Inter, sans-serif";
+    ctx.fillText("STREAK", 852, 22);
     ctx.fillStyle = state.streak >= 2 ? "#fbbf24" : "#eaf6ff";
     ctx.font = "800 16px Inter, sans-serif";
-    ctx.fillText(`x${state.streak}`, 855, 40);
+    ctx.fillText(`x${state.streak}`, 852, 44);
 
-    // Question Banner above the cell (with 20px gap before cell membrane at y=184)
+    // Question Banner above the cell (with 20px gap before cell membrane at y=182)
     ctx.fillStyle = "rgba(8, 21, 33, 0.92)";
-    ctx.fillRect(0, 54, LOGICAL_WIDTH, 110);
+    ctx.fillRect(0, 58, LOGICAL_WIDTH, 104);
     ctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
     ctx.beginPath();
-    ctx.moveTo(0, 164);
-    ctx.lineTo(LOGICAL_WIDTH, 164);
+    ctx.moveTo(0, 162);
+    ctx.lineTo(LOGICAL_WIDTH, 162);
     ctx.stroke();
 
     const targetId = getCurrentTargetId();
@@ -1374,32 +1389,33 @@
 
     if (targetOrg && state.screen === STATES.PLAYING) {
       ctx.fillStyle = "#38bdf8";
-      ctx.font = "800 12px Inter, sans-serif";
+      ctx.font = "800 14px Inter, sans-serif";
       ctx.textAlign = "left";
-      ctx.fillText("QUESTION", 20, 74);
+      ctx.fillText("QUESTION", 20, 78);
 
       ctx.fillStyle = "#f8fafc";
       ctx.font = "600 20px Inter, sans-serif";
-      drawWrappedText(targetOrg.prompt, 20, 100, LOGICAL_WIDTH - 40, 24, 2);
+      drawWrappedText(targetOrg.prompt, 20, 102, LOGICAL_WIDTH - 40, 24, 2);
 
       // Show tutorial hint for first 2 steps of Level 1, or live feedback toast
       if (state.feedback.timer > 0) {
         ctx.fillStyle = state.feedback.color;
-        ctx.font = "600 13px Inter, sans-serif";
-        ctx.fillText(state.feedback.text, 20, 152, LOGICAL_WIDTH - 40);
+        ctx.font = "600 14px Inter, sans-serif";
+        ctx.fillText(state.feedback.text, 20, 151, LOGICAL_WIDTH - 40);
       } else if (state.level === 1 && state.repairIndex < 2) {
         ctx.fillStyle = "#fde047";
-        ctx.font = "600 12.5px Inter, sans-serif";
-        ctx.fillText(`Tutorial Hint: ${targetOrg.tutorialHint}`, 20, 152);
+        ctx.font = "600 14px Inter, sans-serif";
+        ctx.fillText(`Tutorial Hint: ${targetOrg.tutorialHint}`, 20, 151, LOGICAL_WIDTH - 40);
       } else {
         ctx.fillStyle = "#93b5cb";
-        ctx.font = "500 12.5px Inter, sans-serif";
+        ctx.font = "500 14px Inter, sans-serif";
         ctx.fillText(
           state.level === 2
             ? "Labels hidden in Level 2 — rely on organelle shape & function (or open Field Guide)."
             : "Pilot your probe into the matching organelle to repair it.",
           20,
-          152
+          151,
+          LOGICAL_WIDTH - 40
         );
       }
     }
@@ -1446,7 +1462,7 @@
 
     if (state.screen === STATES.MENU) {
       ctx.fillStyle = "#38bdf8";
-      ctx.font = "800 13px Inter, sans-serif";
+      ctx.font = "800 14px Inter, sans-serif";
       ctx.fillText("LEVEL 1 — CELL REPAIR", LOGICAL_WIDTH / 2, cy + 52);
 
       ctx.fillStyle = "#f8fafc";
@@ -1461,7 +1477,7 @@
       ctx.fillText("Wrong picks hurt cell health.", LOGICAL_WIDTH / 2, cy + 182);
 
       ctx.fillStyle = "#93b5cb";
-      ctx.font = "500 13.5px Inter, sans-serif";
+      ctx.font = "500 14px Inter, sans-serif";
       ctx.fillText("Move with WASD, Arrow Keys, or Click & Hold.", LOGICAL_WIDTH / 2, cy + 228);
 
       drawOverlayButton("start_game", "Start", LOGICAL_WIDTH / 2 - 95, cy + 266, 190, 46, true);
