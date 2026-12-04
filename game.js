@@ -85,6 +85,10 @@
     },
   ];
 
+  const QUESTION_GRACE_SECONDS = 1.5;
+  const DWELL_REQUIRED_SECONDS = 0.5;
+  const PENALTY_INVULN_SECONDS = 1.0;
+
   const LEVEL_CONFIGS = {
     1: {
       number: 1,
@@ -94,7 +98,7 @@
       queue: ["mitochondria", "nucleus", "ribosome", "lysosome"],
       showLabels: true,
       hazardsEnabled: false,
-      wrongPenalty: 10,
+      wrongPenalty: 5,
       repairHeal: 8,
     },
     2: {
@@ -105,7 +109,7 @@
       queue: null, // Dynamically shuffled across all 6 organelles
       showLabels: false,
       hazardsEnabled: true,
-      wrongPenalty: 15,
+      wrongPenalty: 5,
       repairHeal: 6,
     },
   };
@@ -217,6 +221,10 @@
     shakeMag: 0,
     redFlashTimer: 0,
     wrongAttemptsOnCurrent: 0,
+    questionGraceTimer: 0,
+    dwellOrgId: null,
+    dwellTime: 0,
+    ignoredOrganelles: new Set(),
     failureReason: "",
     repairQueue: [],
     repairIndex: 0,
@@ -377,6 +385,10 @@
     state.floatingTexts = [];
     state.redFlashTimer = 0;
     state.wrongAttemptsOnCurrent = 0;
+    state.questionGraceTimer = QUESTION_GRACE_SECONDS;
+    state.dwellOrgId = null;
+    state.dwellTime = 0;
+    state.ignoredOrganelles.clear();
     state.failureReason = "";
 
     if (resetTotals) {
@@ -396,11 +408,12 @@
     state.probe.vx = 0;
     state.probe.vy = 0;
     state.probe.angle = 0;
-    state.probe.invulnTimer = 1.2;
+    state.probe.invulnTimer = 0;
     state.probe.collisionCooldown = 0;
     state.probe.trail = [];
 
     buildOrganelles();
+    markOverlappingOrganellesIgnored();
     if (cfg.hazardsEnabled) {
       buildLevel2Hazards();
     } else {
@@ -459,12 +472,23 @@
     return state.organelles.find((o) => o.id === id) || null;
   }
 
+  function markOverlappingOrganellesIgnored() {
+    for (const org of state.organelles) {
+      const dist = Math.hypot(state.probe.x - org.x, state.probe.y - org.y);
+      if (dist <= org.radius + state.probe.radius + 6) {
+        state.ignoredOrganelles.add(org.id);
+      }
+    }
+  }
+
   function applyDamage(amount, reasonText, knockX = 0, knockY = 0) {
     state.integrity = Math.max(0, state.integrity - amount);
     state.streak = 0;
     state.shakeTime = 0.25;
     state.shakeMag = 7;
-    state.probe.invulnTimer = 1.05;
+    state.probe.invulnTimer = PENALTY_INVULN_SECONDS;
+    state.dwellOrgId = null;
+    state.dwellTime = 0;
     state.probe.vx += knockX;
     state.probe.vy += knockY;
     AudioFX.damage();
@@ -482,16 +506,16 @@
     const targetId = getCurrentTargetId();
     if (!targetId) return;
 
-    // Push probe cleanly outside organelle radius
     const dx = state.probe.x - org.x;
     const dy = state.probe.y - org.y;
     const dist = Math.hypot(dx, dy) || 1;
     const nx = dx / dist;
     const ny = dy / dist;
-    const minDist = org.radius + state.probe.radius + 4;
-    state.probe.x = org.x + nx * minDist;
-    state.probe.y = org.y + ny * minDist;
-    state.probe.collisionCooldown = 0.45;
+
+    // Ignore this organelle until the probe leaves it
+    state.ignoredOrganelles.add(org.id);
+    state.dwellOrgId = null;
+    state.dwellTime = 0;
 
     if (org.id === targetId) {
       // Correct organelle identified and repaired
@@ -523,9 +547,17 @@
         } else {
           state.screen = STATES.VICTORY;
         }
+      } else {
+        // Ignore picks for 1.5s after loading the next question and ignore any overlapped organelle until exit
+        state.questionGraceTimer = QUESTION_GRACE_SECONDS;
+        markOverlappingOrganellesIgnored();
       }
     } else {
-      // Wrong organelle collision
+      // Wrong organelle pick: push probe outside, apply 5% penalty, and grant 1s invulnerability
+      const minDist = org.radius + state.probe.radius + 8;
+      state.probe.x = org.x + nx * minDist;
+      state.probe.y = org.y + ny * minDist;
+
       const targetOrg = getOrganelleById(targetId);
       const roleText = org.shortRole.charAt(0).toLowerCase() + org.shortRole.slice(1);
       state.wrongHits += 1;
@@ -628,21 +660,47 @@
       }
     }
 
-    if (state.probe.invulnTimer > 0) state.probe.invulnTimer -= dt;
-    if (state.probe.collisionCooldown > 0) state.probe.collisionCooldown -= dt;
+    if (state.probe.invulnTimer > 0) state.probe.invulnTimer = Math.max(0, state.probe.invulnTimer - dt);
+    if (state.questionGraceTimer > 0) state.questionGraceTimer = Math.max(0, state.questionGraceTimer - dt);
 
-    // Organelle animations & probe-to-organelle sprite collision
+    // Organelle animations, exit tracking for ignored organelles, and 0.5s dwell answer detection
+    let activeDwellOrg = null;
     for (const org of state.organelles) {
       org.pulsePhase += dt * 2.5;
       if (org.flashTimer > 0) org.flashTimer -= dt;
 
-      if (state.probe.collisionCooldown <= 0) {
-        const dist = Math.hypot(state.probe.x - org.x, state.probe.y - org.y);
-        if (dist <= org.radius + state.probe.radius) {
-          handleOrganelleCollision(org);
-          if (state.screen !== STATES.PLAYING) return;
-        }
+      const dist = Math.hypot(state.probe.x - org.x, state.probe.y - org.y);
+      const exitThreshold = org.radius + state.probe.radius + 6;
+      if (dist > exitThreshold) {
+        state.ignoredOrganelles.delete(org.id);
       }
+
+      if (
+        !activeDwellOrg &&
+        state.questionGraceTimer <= 0 &&
+        state.probe.invulnTimer <= 0 &&
+        !state.ignoredOrganelles.has(org.id) &&
+        dist <= org.radius + state.probe.radius
+      ) {
+        activeDwellOrg = org;
+      }
+    }
+
+    if (activeDwellOrg) {
+      if (state.dwellOrgId === activeDwellOrg.id) {
+        state.dwellTime += dt;
+      } else {
+        state.dwellOrgId = activeDwellOrg.id;
+        state.dwellTime = dt;
+      }
+
+      if (state.dwellTime >= DWELL_REQUIRED_SECONDS) {
+        handleOrganelleCollision(activeDwellOrg);
+        if (state.screen !== STATES.PLAYING) return;
+      }
+    } else {
+      state.dwellOrgId = null;
+      state.dwellTime = 0;
     }
 
     // Level 2 competing hazard updates & collision
@@ -1059,6 +1117,26 @@
 
       const shapeScale = isPulsingCorrect ? 1 + Math.sin(state.elapsed * 6.5) * 0.08 : 1;
       drawOrganelleShape(org, shapeScale);
+
+      // Filling ring during 0.5s dwell inside an eligible organelle
+      if (state.screen === STATES.PLAYING && state.dwellOrgId === org.id && state.dwellTime > 0) {
+        const dwellPct = Math.max(0, Math.min(1, state.dwellTime / DWELL_REQUIRED_SECONDS));
+        const ringRadius = org.radius + 11;
+        ctx.save();
+        ctx.strokeStyle = "rgba(27, 42, 74, 0.18)";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(org.x, org.y, ringRadius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = dwellPct >= 0.7 ? "#2d8a56" : "#1f3b6d";
+        ctx.lineWidth = 6;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.arc(org.x, org.y, ringRadius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * dwellPct);
+        ctx.stroke();
+        ctx.restore();
+      }
 
       // Flash ring & tint on repair or wrong hit
       if (org.flashTimer > 0) {
