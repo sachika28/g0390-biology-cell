@@ -213,6 +213,8 @@
     elapsed: 0,
     shakeTime: 0,
     shakeMag: 0,
+    redFlashTimer: 0,
+    wrongAttemptsOnCurrent: 0,
     failureReason: "",
     repairQueue: [],
     repairIndex: 0,
@@ -371,6 +373,8 @@
     state.revealedIds.clear();
     state.particles = [];
     state.floatingTexts = [];
+    state.redFlashTimer = 0;
+    state.wrongAttemptsOnCurrent = 0;
     state.failureReason = "";
 
     if (resetTotals) {
@@ -507,6 +511,7 @@
       AudioFX.repair();
 
       state.repairIndex += 1;
+      state.wrongAttemptsOnCurrent = 0;
       if (state.repairIndex >= state.repairQueue.length) {
         const timeBonus = cfg.duration !== null ? Math.round(state.timeLeft * 10) : 0;
         state.score += timeBonus;
@@ -519,16 +524,20 @@
       }
     } else {
       // Wrong organelle collision
+      const targetOrg = getOrganelleById(targetId);
+      const roleText = org.shortRole.charAt(0).toLowerCase() + org.shortRole.slice(1);
       state.wrongHits += 1;
+      state.wrongAttemptsOnCurrent += 1;
+      state.redFlashTimer = 0.45;
       state.revealedIds.add(org.id);
       org.flashColor = "#ef4444";
-      org.flashTimer = 0.5;
+      org.flashTimer = 0.55;
       spawnParticles(org.x, org.y, "#ef4444", 16, 130);
       spawnFloatingText(org.x, org.y - org.radius - 8, `-${cfg.wrongPenalty}% WRONG`, "#f87171");
       setFeedback(
-        `Incorrect: ${org.name} (${org.shortRole.toLowerCase()}). Check the question!`,
+        `${org.name} — ${roleText}. Correct: ${targetOrg ? targetOrg.name : ""}.`,
         "#f87171",
-        3.4
+        4.5
       );
       applyDamage(
         cfg.wrongPenalty,
@@ -716,6 +725,7 @@
     state.elapsed += dt;
     if (state.feedback.timer > 0) state.feedback.timer -= dt;
     if (state.shakeTime > 0) state.shakeTime -= dt;
+    if (state.redFlashTimer > 0) state.redFlashTimer = Math.max(0, state.redFlashTimer - dt);
 
     for (const m of state.ambientMotes) {
       m.x += m.vx * dt;
@@ -880,9 +890,12 @@
     }
   }
 
-  function drawOrganelleShape(org) {
+  function drawOrganelleShape(org, scale = 1) {
     ctx.save();
     ctx.translate(org.x, org.y);
+    if (scale !== 1) {
+      ctx.scale(scale, scale);
+    }
 
     if (org.id === "nucleus") {
       ctx.fillStyle = "rgba(168, 85, 247, 0.28)";
@@ -1017,6 +1030,10 @@
         state.level === 1 &&
         state.repairIndex === 0 &&
         org.id === targetId;
+      const isPulsingCorrect =
+        state.screen === STATES.PLAYING &&
+        state.wrongAttemptsOnCurrent >= 1 &&
+        org.id === targetId;
 
       // Ambient glow
       ctx.save();
@@ -1029,8 +1046,25 @@
       ctx.fill();
       ctx.restore();
 
-      // Tutorial step 1 gentle beacon ring
-      if (isTutorialFirstTarget) {
+      // Pulse highlight on correct organelle after a wrong answer
+      if (isPulsingCorrect) {
+        const wave = (state.elapsed * 1.6) % 1;
+        ctx.save();
+        ctx.strokeStyle = `rgba(74, 222, 128, ${0.95 * (1 - wave)})`;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(org.x, org.y, org.radius + 6 + wave * 20, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const glowPulse = 0.5 + 0.5 * Math.sin(state.elapsed * 6.5);
+        ctx.strokeStyle = `rgba(250, 204, 21, ${0.45 + glowPulse * 0.45})`;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(org.x, org.y, org.radius + 7 + glowPulse * 5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      } else if (isTutorialFirstTarget) {
+        // Tutorial step 1 gentle beacon ring
         const pulse = 1 + Math.sin(org.pulsePhase * 1.8) * 0.1;
         ctx.save();
         ctx.strokeStyle = "rgba(250, 204, 21, 0.85)";
@@ -1042,14 +1076,22 @@
         ctx.restore();
       }
 
-      drawOrganelleShape(org);
+      const shapeScale = isPulsingCorrect ? 1 + Math.sin(state.elapsed * 6.5) * 0.08 : 1;
+      drawOrganelleShape(org, shapeScale);
 
-      // Flash ring on repair or wrong hit
+      // Flash ring & tint on repair or wrong hit
       if (org.flashTimer > 0) {
         ctx.save();
+        const alpha = Math.min(1, org.flashTimer * 2);
+        if (org.flashColor === "#ef4444") {
+          ctx.fillStyle = `rgba(239, 68, 68, ${0.35 * alpha})`;
+          ctx.beginPath();
+          ctx.arc(org.x, org.y, org.radius + 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.strokeStyle = org.flashColor;
-        ctx.globalAlpha = Math.min(1, org.flashTimer * 2);
-        ctx.lineWidth = 4;
+        ctx.globalAlpha = alpha;
+        ctx.lineWidth = 4.5;
         ctx.beginPath();
         ctx.arc(org.x, org.y, org.radius + 10, 0, Math.PI * 2);
         ctx.stroke();
@@ -1343,8 +1385,8 @@
       // Show tutorial hint for first 2 steps of Level 1, or live feedback toast
       if (state.feedback.timer > 0) {
         ctx.fillStyle = state.feedback.color;
-        ctx.font = "600 12.5px Inter, sans-serif";
-        ctx.fillText(state.feedback.text, 20, 152);
+        ctx.font = "600 13px Inter, sans-serif";
+        ctx.fillText(state.feedback.text, 20, 152, LOGICAL_WIDTH - 40);
       } else if (state.level === 1 && state.repairIndex < 2) {
         ctx.fillStyle = "#fde047";
         ctx.font = "600 12.5px Inter, sans-serif";
@@ -1504,6 +1546,13 @@
     drawProbe();
     drawParticlesAndTexts();
     ctx.restore();
+
+    if (state.redFlashTimer > 0) {
+      ctx.save();
+      ctx.fillStyle = `rgba(239, 68, 68, ${Math.min(0.32, state.redFlashTimer * 0.72)})`;
+      ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+      ctx.restore();
+    }
 
     drawHUD();
     drawOverlays();
