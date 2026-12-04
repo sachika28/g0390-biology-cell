@@ -3,21 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>G0390: Biology Cell</title>
+  <title>Biology Cell</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <main class="app-shell">
     <header class="top-bar">
-      <div class="brand">
-        <span class="badge">G0390</span>
-        <h1>Biology Cell</h1>
-        <span class="subtitle">Organelle Function &amp; Cell Repair</span>
-      </div>
+      <h1 class="title">Biology Cell</h1>
       <div class="controls-bar">
-        <button id="btn-field-guide" class="ui-btn secondary" type="button" title="Toggle Organelle Reference">
-          Field Guide
-        </button>
         <button id="btn-mute" class="ui-btn secondary" type="button" title="Toggle Sound Effects">
           Sound: ON
         </button>
@@ -27,30 +20,66 @@
       </div>
     </header>
 
-    <section class="stage-wrap">
-      <canvas id="game-canvas" width="1024" height="620" aria-label="G0390 Biology Cell 2D Game Canvas"></canvas>
-
-      <aside id="field-guide-panel" class="field-guide hidden" aria-hidden="true">
-        <div class="fg-header">
-          <h2>Organelle Field Guide</h2>
-          <button id="btn-close-guide" class="fg-close" type="button" aria-label="Close Field Guide">&times;</button>
-        </div>
-        <ul class="fg-list">
-          <li><span class="dot nucleus"></span><div><strong>Nucleus</strong><p>Stores DNA and directs cellular activities like gene expression and growth.</p></div></li>
-          <li><span class="dot mitochondria"></span><div><strong>Mitochondria</strong><p>Generates ATP chemical energy through cellular respiration.</p></div></li>
-          <li><span class="dot ribosome"></span><div><strong>Ribosomes</strong><p>Translates mRNA instructions to synthesize proteins.</p></div></li>
-          <li><span class="dot er"></span><div><strong>Endoplasmic Reticulum</strong><p>Folds newly made proteins and synthesizes membrane lipids.</p></div></li>
-          <li><span class="dot golgi"></span><div><strong>Golgi Apparatus</strong><p>Modifies, sorts, and packages molecules into vesicles for shipping.</p></div></li>
-          <li><span class="dot lysosome"></span><div><strong>Lysosome</strong><p>Digests cellular waste, toxins, and damaged components with enzymes.</p></div></li>
-        </ul>
-      </aside>
+    <section class="question-banner" aria-live="polite">
+      <div class="q-meta">
+        <span class="q-tag" id="hud-question-tag">QUESTION</span>
+        <span class="q-level" id="hud-level">Level 1: Structured Tutorial</span>
+      </div>
+      <p class="q-prompt" id="hud-question-text">Steer your probe into the right part of the cell. Wrong picks hurt cell health.</p>
+      <p class="q-feedback" id="hud-feedback">Click Start to begin Level 1.</p>
     </section>
 
-    <footer class="footer-bar">
-      <span><strong>Move:</strong> WASD / Arrow Keys or Click &amp; Hold</span>
-      <span><strong>Repair:</strong> Pilot your probe into the matching organelle</span>
-      <span><strong>Shortcut:</strong> Press <kbd>R</kbd> to Restart</span>
-    </footer>
+    <section class="main-layout">
+      <div class="stage-wrap">
+        <canvas id="game-canvas" width="1024" height="620" aria-label="Biology Cell 2D Game Canvas"></canvas>
+      </div>
+
+      <aside class="side-panel" aria-label="Cell Health, Score, and Field Guide">
+        <div class="stats-card">
+          <div class="stat-block">
+            <div class="stat-row">
+              <span class="stat-label">Cell Health</span>
+              <span class="stat-value" id="hud-health-text">100%</span>
+            </div>
+            <div class="health-track">
+              <div class="health-fill" id="hud-health-bar" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-cell">
+              <span class="stat-label">Score</span>
+              <span class="stat-value score" id="hud-score">0</span>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label">Repairs</span>
+              <span class="stat-value" id="hud-repairs">0 / 4</span>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label">Streak</span>
+              <span class="stat-value" id="hud-streak">x0</span>
+            </div>
+            <div class="stat-cell hidden" id="hud-timer-cell">
+              <span class="stat-label">Timer</span>
+              <span class="stat-value" id="hud-timer">01:45</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="guide-card">
+          <h2>Field Guide</h2>
+          <ul class="fg-list">
+            <li><span class="dot nucleus"></span><div><strong>Nucleus</strong><p>Stores DNA &amp; directs cell activities.</p></div></li>
+            <li><span class="dot mitochondria"></span><div><strong>Mitochondria</strong><p>Generates ATP chemical energy.</p></div></li>
+            <li><span class="dot ribosome"></span><div><strong>Ribosomes</strong><p>Builds proteins from mRNA code.</p></div></li>
+            <li><span class="dot er"></span><div><strong>Endoplasmic Reticulum</strong><p>Folds proteins &amp; makes lipids.</p></div></li>
+            <li><span class="dot golgi"></span><div><strong>Golgi Apparatus</strong><p>Sorts &amp; ships proteins in vesicles.</p></div></li>
+            <li><span class="dot lysosome"></span><div><strong>Lysosome</strong><p>Breaks down waste with enzymes.</p></div></li>
+          </ul>
+          <p class="controls-note">Move: WASD, Arrows, or Click &amp; Hold &middot; Restart: R</p>
+        </div>
+      </aside>
+    </section>
   </main>
 
   <script src="game.js"></script>
