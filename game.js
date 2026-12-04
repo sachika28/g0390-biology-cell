@@ -96,7 +96,7 @@
       number: 1,
       title: "Level 1: Structured Tutorial",
       subtitle: "Learn organelle roles & stabilize core systems",
-      duration: 90,
+      duration: null,
       queue: ["mitochondria", "nucleus", "ribosome", "lysosome"],
       showLabels: true,
       hazardsEnabled: false,
@@ -364,7 +364,7 @@
     const cfg = LEVEL_CONFIGS[levelNum];
     state.level = levelNum;
     state.screen = STATES.PLAYING;
-    state.timeLeft = cfg.duration;
+    state.timeLeft = cfg.duration || 0;
     state.integrity = 100;
     state.repairIndex = 0;
     state.repairedIds.clear();
@@ -508,7 +508,7 @@
 
       state.repairIndex += 1;
       if (state.repairIndex >= state.repairQueue.length) {
-        const timeBonus = Math.round(state.timeLeft * 10);
+        const timeBonus = cfg.duration !== null ? Math.round(state.timeLeft * 10) : 0;
         state.score += timeBonus;
         AudioFX.levelWin();
         if (state.level === 1) {
@@ -540,13 +540,15 @@
   }
 
   function updatePlaying(dt) {
-    state.timeLeft -= dt;
-    if (state.timeLeft <= 0) {
-      state.timeLeft = 0;
-      state.failureReason = "Repair timer expired before cellular homeostasis was restored.";
-      state.screen = STATES.GAME_OVER;
-      AudioFX.gameOver();
-      return;
+    if (LEVEL_CONFIGS[state.level].duration !== null) {
+      state.timeLeft -= dt;
+      if (state.timeLeft <= 0) {
+        state.timeLeft = 0;
+        state.failureReason = "Repair timer expired before cellular homeostasis was restored.";
+        state.screen = STATES.GAME_OVER;
+        AudioFX.gameOver();
+        return;
+      }
     }
 
     // Update probe movement (keyboard + optional pointer hold)
@@ -1288,16 +1290,18 @@
     ctx.font = "700 12px Inter, sans-serif";
     ctx.fillText(`${Math.round(state.integrity)}%`, 562, 38);
 
-    // Timer
-    const mins = Math.floor(state.timeLeft / 60);
-    const secs = Math.floor(state.timeLeft % 60);
-    const timeStr = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-    ctx.fillStyle = "#93b5cb";
-    ctx.font = "600 11px Inter, sans-serif";
-    ctx.fillText("TIMER", 640, 20);
-    ctx.fillStyle = state.timeLeft <= 15 ? "#f87171" : "#eaf6ff";
-    ctx.font = "800 16px Inter, sans-serif";
-    ctx.fillText(timeStr, 640, 40);
+    // Timer (shown on timed levels such as Level 2; omitted on Level 1)
+    if (cfg.duration !== null) {
+      const mins = Math.floor(state.timeLeft / 60);
+      const secs = Math.floor(state.timeLeft % 60);
+      const timeStr = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      ctx.fillStyle = "#93b5cb";
+      ctx.font = "600 11px Inter, sans-serif";
+      ctx.fillText("TIMER", 640, 20);
+      ctx.fillStyle = state.timeLeft <= 15 ? "#f87171" : "#eaf6ff";
+      ctx.font = "800 16px Inter, sans-serif";
+      ctx.fillText(timeStr, 640, 40);
+    }
 
     // Score & Streak
     ctx.fillStyle = "#93b5cb";
@@ -1401,24 +1405,24 @@
     if (state.screen === STATES.MENU) {
       ctx.fillStyle = "#38bdf8";
       ctx.font = "800 13px Inter, sans-serif";
-      ctx.fillText("EDUCATIONAL 2D CELL REPAIR SIMULATION", LOGICAL_WIDTH / 2, cy + 44);
+      ctx.fillText("LEVEL 1 — CELL REPAIR", LOGICAL_WIDTH / 2, cy + 52);
 
       ctx.fillStyle = "#f8fafc";
       ctx.font = "800 32px Inter, sans-serif";
-      ctx.fillText("G0390: Biology Cell", LOGICAL_WIDTH / 2, cy + 84);
+      ctx.fillText("G0390: Biology Cell", LOGICAL_WIDTH / 2, cy + 96);
 
-      ctx.fillStyle = "#cbd5e1";
-      ctx.font = "500 15px Inter, sans-serif";
-      ctx.fillText("Pilot your probe through a living virtual cell.", LOGICAL_WIDTH / 2, cy + 125);
-      ctx.fillText("Read each question and move to the organelle", LOGICAL_WIDTH / 2, cy + 150);
-      ctx.fillText("that performs the needed biological function.", LOGICAL_WIDTH / 2, cy + 175);
+      ctx.fillStyle = "#e2f1ff";
+      ctx.font = "600 17px Inter, sans-serif";
+      ctx.fillText("Steer your probe into the right part of the cell.", LOGICAL_WIDTH / 2, cy + 150);
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "600 16px Inter, sans-serif";
+      ctx.fillText("Wrong picks hurt cell health.", LOGICAL_WIDTH / 2, cy + 182);
 
       ctx.fillStyle = "#93b5cb";
-      ctx.font = "600 13.5px Inter, sans-serif";
-      ctx.fillText("Level 1: Structured Tutorial (4 repairs, labeled organelles)", LOGICAL_WIDTH / 2, cy + 216);
-      ctx.fillText("Level 2: Pathogen Surge (6 repairs, hidden labels + hazards)", LOGICAL_WIDTH / 2, cy + 240);
+      ctx.font = "500 13.5px Inter, sans-serif";
+      ctx.fillText("Move with WASD, Arrow Keys, or Click & Hold.", LOGICAL_WIDTH / 2, cy + 228);
 
-      drawOverlayButton("start_game", "Start Mission (Enter)", LOGICAL_WIDTH / 2 - 115, cy + 272, 230, 46, true);
+      drawOverlayButton("start_game", "Start", LOGICAL_WIDTH / 2 - 95, cy + 266, 190, 46, true);
     } else if (state.screen === STATES.LEVEL_COMPLETE) {
       ctx.fillStyle = "#4ade80";
       ctx.font = "800 14px Inter, sans-serif";

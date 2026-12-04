@@ -18,7 +18,7 @@ Because the game uses plain HTML, CSS, and JavaScript with no build step or exte
 
 - **Core Mechanic**: Read the **Question** above the cell and pilot your probe into the organelle responsible for that biological function. Colliding with the wrong organelle reduces **Cell Health** and explains that organelle's actual role.
 - **Level 1 — Structured Tutorial**:
-  - 90-second timer, 4 guided repairs (`Mitochondria`, `Nucleus`, `Ribosomes`, `Lysosome`).
+  - Untimed tutorial with 4 guided repairs (`Mitochondria`, `Nucleus`, `Ribosomes`, `Lysosome`).
   - Organelle labels remain visible and early prompts include tutorial hints.
 - **Level 2 — Pathogen Surge**:
   - 105-second timer, 6 shuffled repairs across all 6 organelles (`Nucleus`, `Mitochondria`, `Ribosomes`, `Endoplasmic Reticulum`, `Golgi Apparatus`, `Lysosome`).
