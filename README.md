@@ -1,6 +1,6 @@
 # G0390: Biology Cell
 
-An educational single-screen 2D HTML5 Canvas & JavaScript game where you pilot **your probe** inside a virtual eukaryotic cell and repair cellular systems by identifying organelle functions.
+An educational single-screen 2D HTML5 Canvas & JavaScript game where you steer **your probe** inside a virtual eukaryotic cell and repair cellular systems by identifying organelle functions.
 
 ## How to Open & Play
 
@@ -16,23 +16,42 @@ Because the game uses plain HTML, CSS, and JavaScript with no build step or exte
 
 ## Gameplay & Levels
 
-- **Core Mechanic**: Read the **Question** above the cell and pilot your probe into the organelle responsible for that biological function. Colliding with the wrong organelle reduces **Cell Health** and explains that organelle's actual role.
+- **Core Mechanic**: Read the **Question** banner at the top and steer your probe into the organelle responsible for that biological function. Hold inside the organelle for **0.5 seconds** (filling the lock-in ring) to submit your answer.
+  - A **1.5-second grace period** follows each new question, and any organelle the probe is already inside is ignored until the probe exits.
+  - **Wrong picks** reduce **Cell Health** by **5%**, flash red, explain that organelle's role alongside the correct answer, pulse the correct organelle after one miss, and grant **1 second** of invulnerability.
+  - Collect floating **ATP** capsules inside the cytoplasm for **+5% Cell Health** and **+40 bonus points**.
 - **Level 1 — Structured Tutorial**:
   - Untimed tutorial with 4 guided repairs (`Mitochondria`, `Nucleus`, `Ribosomes`, `Lysosome`).
-  - Organelle labels remain visible and early prompts include tutorial hints.
+  - Organelle labels remain visible, proximity role tooltips appear nearby, and early prompts include tutorial hints.
 - **Level 2 — Pathogen Surge**:
   - 105-second timer, 6 shuffled repairs across all 6 organelles (`Nucleus`, `Mitochondria`, `Ribosomes`, `Endoplasmic Reticulum`, `Golgi Apparatus`, `Lysosome`).
-  - Labels are hidden until discovered, and competing hazards appear: patrolling **viral pathogens** and cyclical telegraphed **oxidative acid stress zones**.
+  - Labels stay hidden until discovered (or enable **Study Mode** in the Field Guide), while patrolling **viral pathogens** and telegraphed **oxidative stress zones** appear.
+- **Level 3 — Cellular Crisis**:
+  - 95-second timer, 8 multi-scenario repairs, faster pathogen lanes, and 3 cyclical stress zones.
+  - Completing Level 3 awards an **S / A / B / C** mastery grade, saves high scores in `localStorage`, and lists any missed organelles for review.
 
-## Controls
+## Controls & Features
 
-- **Move**: `W` `A` `S` `D` or `Arrow Keys`, or **Click & Hold** inside the canvas to steer toward the cursor.
-- **Confirm / Advance Screens**: `Enter` or `Space` (or click the on-screen button).
-- **Restart**: `R` key or the **Restart** button in the top bar.
-- **Field Guide & Audio**: Use the **Field Guide** and **Sound** buttons in the top bar at any time.
+- **Move**: `W` `A` `S` `D` or `Arrow Keys`, or **Click / Touch & Drag** inside the canvas.
+- **Speed Dash**: `Space`, `Shift`, or **Double-Click** inside the cell (2.2s cooldown).
+- **Pause / Resume**: `P` or `Escape`.
+- **Mute Audio**: `M` key or **Sound** button in the header (persists in `localStorage`).
+- **Restart**: `R` key or **Restart** button in the header.
+- **Interactive Field Guide & Study Mode**: Hover or click organelles in the right-hand **Field Guide** to highlight them on the cell, or toggle **Study Mode** to keep labels visible across all levels.
+
+## Verification & Tests
+
+Run syntax checks and automated Node unit tests:
+
+```bash
+npm run check
+npm test
+```
 
 ## Project Structure
 
-- `index.html` — Page layout, top controls, and Field Guide reference panel
-- `styles.css` — Responsive dark bio-lab styling and single-screen canvas sizing
-- `game.js` — 2D Canvas rendering, sprite collision, hazard patterns, HUD state tracking, and Web Audio sound effects
+- `index.html` — Header, top Question banner, cell canvas stage, and slim right panel (Cell Health, Score, Field Guide)
+- `styles.css` — Warm off-white (`#f6f2ea`) textbook palette, dark navy typography, and responsive single-screen layout
+- `game-data.js` — Shared organelle definitions, 18 biological question scenarios, level configs, and pure queue/grading helpers
+- `game.js` — 2D Canvas rendering, probe physics & dash, dwell detection, hazard cycles, vesicle animations, and Web Audio sound effects
+- `tests/game.test.js` — Node unit tests validating organelle geometry, timings, queue generation, and grading
