@@ -1531,6 +1531,25 @@
   }
 
   function drawPathogens() {
+    // Subtle patrol lane guides
+    ctx.save();
+    ctx.strokeStyle = "rgba(201, 59, 75, 0.16)";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 7]);
+    for (const p of state.pathogens) {
+      if (p.type === "sweeperH") {
+        ctx.beginPath();
+        ctx.moveTo(170, p.baseY);
+        ctx.lineTo(854, p.baseY);
+        ctx.stroke();
+      } else if (p.type === "orbit") {
+        ctx.beginPath();
+        ctx.ellipse(p.cx, p.cy, p.rx, p.ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
     for (const p of state.pathogens) {
       ctx.save();
       ctx.translate(p.x, p.y);
