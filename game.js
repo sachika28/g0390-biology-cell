@@ -170,6 +170,7 @@
   const hudTimerCell = document.getElementById("hud-timer-cell");
   const hudTimer = document.getElementById("hud-timer");
   const fieldGuideList = document.getElementById("field-guide-list");
+  const btnStudyMode = document.getElementById("btn-study-mode");
 
   const STORAGE_KEY = "g0390_biology_cell_stats_v1";
 
@@ -329,6 +330,7 @@
     dwellTime: 0,
     ignoredOrganelles: new Set(),
     highlightedOrgId: null,
+    studyMode: false,
     failureReason: "",
     repairQueue: [],
     promptQueue: [],
@@ -1437,7 +1439,7 @@
       // Highlight pointer ring from interactive Field Guide
       if (
         state.highlightedOrgId === org.id &&
-        (cfg.showLabels || state.revealedIds.has(org.id))
+        (cfg.showLabels || state.studyMode || state.revealedIds.has(org.id))
       ) {
         ctx.save();
         ctx.strokeStyle = "#1f3b6d";
@@ -1506,7 +1508,7 @@
       }
 
       // Organelle name pill (14px+ dark navy text)
-      if (cfg.showLabels || state.revealedIds.has(org.id)) {
+      if (cfg.showLabels || state.studyMode || state.revealedIds.has(org.id)) {
         ctx.save();
         ctx.font = "700 14px Inter, sans-serif";
         const labelW = ctx.measureText(org.name).width + 18;
@@ -2218,6 +2220,16 @@
         }
         AudioFX.click();
       });
+    });
+  }
+
+  if (btnStudyMode) {
+    btnStudyMode.addEventListener("click", () => {
+      state.studyMode = !state.studyMode;
+      btnStudyMode.textContent = state.studyMode ? "Study Mode: ON" : "Study Mode: OFF";
+      btnStudyMode.classList.toggle("active", state.studyMode);
+      btnStudyMode.setAttribute("aria-pressed", String(state.studyMode));
+      AudioFX.click();
     });
   }
 

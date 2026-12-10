@@ -272,13 +272,37 @@ body {
   min-height: 0;
 }
 
+.guide-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-warm);
+}
+
 .guide-card h2 {
   font-size: 1rem;
   font-weight: 800;
   color: var(--text-navy);
-  margin-bottom: 8px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--border-warm);
+}
+
+.study-toggle {
+  border: 1.5px solid var(--border-warm);
+  background: var(--bg-page);
+  color: var(--text-navy);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.study-toggle.active {
+  background: var(--accent-navy);
+  border-color: var(--accent-navy);
+  color: #ffffff;
 }
 
 .fg-list {
