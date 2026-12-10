@@ -129,8 +129,42 @@
   const hudScore = document.getElementById("hud-score");
   const hudRepairs = document.getElementById("hud-repairs");
   const hudStreak = document.getElementById("hud-streak");
+  const hudBestScore = document.getElementById("hud-best-score");
   const hudTimerCell = document.getElementById("hud-timer-cell");
   const hudTimer = document.getElementById("hud-timer");
+
+  const STORAGE_KEY = "g0390_biology_cell_stats_v1";
+
+  function loadSavedStats() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { highScore: 0, bestAccuracy: 0, gamesWon: 0 };
+      const parsed = JSON.parse(raw);
+      return {
+        highScore: Number(parsed.highScore) || 0,
+        bestAccuracy: Number(parsed.bestAccuracy) || 0,
+        gamesWon: Number(parsed.gamesWon) || 0,
+      };
+    } catch {
+      return { highScore: 0, bestAccuracy: 0, gamesWon: 0 };
+    }
+  }
+
+  function saveRunStats(score, accuracy, won) {
+    const current = loadSavedStats();
+    const isNewHigh = score > current.highScore;
+    const next = {
+      highScore: Math.max(current.highScore, score),
+      bestAccuracy: won ? Math.max(current.bestAccuracy, accuracy) : current.bestAccuracy,
+      gamesWon: current.gamesWon + (won ? 1 : 0),
+    };
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
+    return { stats: next, isNewHigh };
+  }
 
   // Synthesized Web Audio sound effects (zero external dependencies)
   const AudioFX = (() => {
@@ -211,6 +245,8 @@
     screen: STATES.MENU,
     level: 1,
     score: 0,
+    highScore: loadSavedStats().highScore,
+    isNewHighScore: false,
     streak: 0,
     bestStreak: 0,
     correctHits: 0,
@@ -394,6 +430,7 @@
 
     if (resetTotals) {
       state.score = 0;
+      state.isNewHighScore = false;
       state.streak = 0;
       state.bestStreak = 0;
       state.correctHits = 0;
@@ -542,6 +579,11 @@
       if (state.repairIndex >= state.repairQueue.length) {
         const timeBonus = cfg.duration !== null ? Math.round(state.timeLeft * 10) : 0;
         state.score += timeBonus;
+        const totalHits = state.correctHits + state.wrongHits;
+        const acc = totalHits > 0 ? Math.round((state.correctHits / totalHits) * 100) : 100;
+        const saved = saveRunStats(state.score, acc, state.level === 2);
+        state.highScore = saved.stats.highScore;
+        if (saved.isNewHigh) state.isNewHighScore = true;
         AudioFX.levelWin();
         if (state.level === 1) {
           state.screen = STATES.LEVEL_COMPLETE;
@@ -1325,6 +1367,7 @@
     hudScore.textContent = String(state.score);
     hudRepairs.textContent = `${state.repairIndex} / ${totalRepairs}`;
     hudStreak.textContent = `x${state.streak}`;
+    hudBestScore.textContent = String(Math.max(state.highScore, state.score));
     hudHealthText.textContent = `${healthPct}%`;
     hudHealthText.classList.toggle("warn", healthPct <= 30);
     hudHealthBar.style.width = `${healthPct}%`;
@@ -1498,7 +1541,11 @@
 
       ctx.fillStyle = "#1b2a4a";
       ctx.font = "600 16px Inter, sans-serif";
-      ctx.fillText(`Final Score: ${state.score}`, LOGICAL_WIDTH / 2, cy + 142);
+      ctx.fillText(
+        state.isNewHighScore ? `Final Score: ${state.score} (NEW HIGH SCORE!)` : `Final Score: ${state.score}   |   Best: ${state.highScore}`,
+        LOGICAL_WIDTH / 2,
+        cy + 142
+      );
       ctx.fillText(`Accuracy: ${accuracy}%   |   Best Streak: x${state.bestStreak}`, LOGICAL_WIDTH / 2, cy + 174);
       ctx.fillText(`Remaining Cell Health: ${Math.round(state.integrity)}%`, LOGICAL_WIDTH / 2, cy + 206);
 
