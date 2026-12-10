@@ -108,10 +108,23 @@
       subtitle: "Adapt to viral pathogens & oxidative stress pulses",
       duration: 105,
       queue: null, // Dynamically shuffled across all 6 organelles
+      repairCount: 6,
       showLabels: false,
       hazardsEnabled: true,
       wrongPenalty: 5,
       repairHeal: 6,
+    },
+    3: {
+      number: 3,
+      title: "Level 3: Cellular Crisis",
+      subtitle: "High-speed pathogens, extra stress zones & 8 repairs",
+      duration: 95,
+      queue: null,
+      repairCount: 8,
+      showLabels: false,
+      hazardsEnabled: true,
+      wrongPenalty: 5,
+      repairHeal: 5,
     },
   };
 
@@ -325,7 +338,8 @@
     }));
   }
 
-  function buildLevel2Hazards() {
+  function buildHazardsForLevel(levelNum) {
+    const speedMult = levelNum >= 3 ? 1.25 : 1.0;
     state.pathogens = [
       {
         id: "p1",
@@ -333,7 +347,7 @@
         baseY: 195,
         x: 340,
         y: 195,
-        vx: 132,
+        vx: 132 * speedMult,
         amp: 34,
         freq: 2.3,
         phase: 0,
@@ -346,7 +360,7 @@
         baseY: 430,
         x: 680,
         y: 430,
-        vx: -138,
+        vx: -138 * speedMult,
         amp: 34,
         freq: 2.5,
         phase: Math.PI,
@@ -360,7 +374,7 @@
         cy: 305,
         rx: 130,
         ry: 165,
-        speed: 1.25,
+        speed: 1.25 * speedMult,
         t: 0.4,
         x: 655,
         y: 305,
@@ -374,7 +388,7 @@
         cy: 305,
         rx: 120,
         ry: 150,
-        speed: -1.35,
+        speed: -1.35 * speedMult,
         t: 2.1,
         x: 365,
         y: 305,
@@ -389,8 +403,8 @@
         y: 245,
         radius: 62,
         cycleOffset: 0,
-        idleDur: 3.2,
-        warnDur: 1.6,
+        idleDur: levelNum >= 3 ? 2.6 : 3.2,
+        warnDur: 1.5,
         activeDur: 2.3,
         phase: "IDLE",
         progress: 0,
@@ -400,13 +414,40 @@
         y: 375,
         radius: 62,
         cycleOffset: 3.5,
-        idleDur: 3.2,
-        warnDur: 1.6,
+        idleDur: levelNum >= 3 ? 2.6 : 3.2,
+        warnDur: 1.5,
         activeDur: 2.3,
         phase: "IDLE",
         progress: 0,
       },
     ];
+
+    if (levelNum >= 3) {
+      state.pathogens.push({
+        id: "p5",
+        type: "sweeperH",
+        baseY: 310,
+        x: 512,
+        y: 310,
+        vx: 165,
+        amp: 68,
+        freq: 2.9,
+        phase: 1.2,
+        radius: 16,
+        rot: 0,
+      });
+      state.stressZones.push({
+        x: 512,
+        y: 168,
+        radius: 54,
+        cycleOffset: 1.8,
+        idleDur: 2.6,
+        warnDur: 1.5,
+        activeDur: 2.2,
+        phase: "IDLE",
+        progress: 0,
+      });
+    }
   }
 
   function startLevel(levelNum, resetTotals = false) {
@@ -437,9 +478,21 @@
       state.wrongHits = 0;
     }
 
-    state.repairQueue = cfg.queue
-      ? cfg.queue.slice()
-      : shuffleArray(ORGANELLE_DEFS.map((o) => o.id));
+    if (cfg.queue) {
+      state.repairQueue = cfg.queue.slice();
+    } else {
+      const targetLen = cfg.repairCount || ORGANELLE_DEFS.length;
+      const base = shuffleArray(ORGANELLE_DEFS.map((o) => o.id));
+      while (base.length < targetLen) {
+        const extra = shuffleArray(ORGANELLE_DEFS.map((o) => o.id));
+        for (const id of extra) {
+          if (base.length < targetLen && base[base.length - 1] !== id) {
+            base.push(id);
+          }
+        }
+      }
+      state.repairQueue = base.slice(0, targetLen);
+    }
 
     state.probe.x = 110;
     state.probe.y = CELL_CENTER.y;
@@ -453,7 +506,7 @@
     buildOrganelles();
     markOverlappingOrganellesIgnored();
     if (cfg.hazardsEnabled) {
-      buildLevel2Hazards();
+      buildHazardsForLevel(levelNum);
     } else {
       state.pathogens = [];
       state.stressZones = [];
@@ -462,7 +515,9 @@
     setFeedback(
       levelNum === 1
         ? "Tutorial Active: Pilot your probe to the organelle matching the question!"
-        : "Pathogen Surge! Watch out for viral spores and pulsing acid stress zones.",
+        : levelNum === 2
+        ? "Pathogen Surge! Watch out for viral spores and pulsing acid stress zones."
+        : "Cellular Crisis! Faster pathogens and 3 stress zones active — stay sharp!",
       "#1f3b6d",
       4.0
     );
@@ -581,11 +636,12 @@
         state.score += timeBonus;
         const totalHits = state.correctHits + state.wrongHits;
         const acc = totalHits > 0 ? Math.round((state.correctHits / totalHits) * 100) : 100;
-        const saved = saveRunStats(state.score, acc, state.level === 2);
+        const isFinalWin = state.level >= 3;
+        const saved = saveRunStats(state.score, acc, isFinalWin);
         state.highScore = saved.stats.highScore;
         if (saved.isNewHigh) state.isNewHighScore = true;
         AudioFX.levelWin();
-        if (state.level === 1) {
+        if (!isFinalWin) {
           state.screen = STATES.LEVEL_COMPLETE;
         } else {
           state.screen = STATES.VICTORY;
@@ -1415,9 +1471,10 @@
       hudFeedback.textContent = "Timers and cell hazards are frozen while paused.";
       hudFeedback.style.color = "#4b5d82";
     } else if (state.screen === STATES.LEVEL_COMPLETE) {
+      const nextLvl = LEVEL_CONFIGS[state.level + 1];
       hudQuestionTag.textContent = "LEVEL COMPLETE";
-      hudQuestionText.textContent = "Level 1 stabilized! Ready for Level 2: Pathogen Surge.";
-      hudFeedback.textContent = "Click Start Level 2 to continue.";
+      hudQuestionText.textContent = `Level ${state.level} stabilized! Ready for ${nextLvl ? nextLvl.title : "next level"}.`;
+      hudFeedback.textContent = `Click Start Level ${state.level + 1} to continue.`;
       hudFeedback.style.color = "#1d6f42";
     } else if (state.screen === STATES.VICTORY) {
       hudQuestionTag.textContent = "MISSION COMPLETE";
@@ -1509,24 +1566,25 @@
       drawOverlayButton("resume_game", "Resume (P)", LOGICAL_WIDTH / 2 - 205, cy + 254, 190, 46, true);
       drawOverlayButton("play_again", "Restart Level 1", LOGICAL_WIDTH / 2 + 15, cy + 254, 190, 46, false);
     } else if (state.screen === STATES.LEVEL_COMPLETE) {
+      const nextNum = state.level + 1;
+      const nextCfg = LEVEL_CONFIGS[nextNum];
       ctx.fillStyle = "#2d8a56";
       ctx.font = "800 14px Inter, sans-serif";
-      ctx.fillText("TUTORIAL COMPLETE", LOGICAL_WIDTH / 2, cy + 48);
+      ctx.fillText(`LEVEL ${state.level} COMPLETE`, LOGICAL_WIDTH / 2, cy + 48);
 
       ctx.fillStyle = "#1b2a4a";
       ctx.font = "800 28px Inter, sans-serif";
-      ctx.fillText("Level 1 Stabilized!", LOGICAL_WIDTH / 2, cy + 88);
+      ctx.fillText(`Level ${state.level} Stabilized!`, LOGICAL_WIDTH / 2, cy + 88);
 
       ctx.fillStyle = "#1b2a4a";
       ctx.font = "600 15px Inter, sans-serif";
       ctx.fillText(`Current Score: ${state.score}   |   Cell Health: ${Math.round(state.integrity)}%`, LOGICAL_WIDTH / 2, cy + 135);
-      ctx.fillText("Next up: Level 2 — Pathogen Surge", LOGICAL_WIDTH / 2, cy + 174);
+      ctx.fillText(`Next up: ${nextCfg ? nextCfg.title : `Level ${nextNum}`}`, LOGICAL_WIDTH / 2, cy + 174);
       ctx.fillStyle = "#9a5b08";
       ctx.font = "500 14px Inter, sans-serif";
-      ctx.fillText("Organelle labels are now hidden. Dodge viral spores and", LOGICAL_WIDTH / 2, cy + 206);
-      ctx.fillText("time your route past oxidative acid surges!", LOGICAL_WIDTH / 2, cy + 228);
+      ctx.fillText(nextCfg ? nextCfg.subtitle : "Keep dodging hazards and repairing organelles!", LOGICAL_WIDTH / 2, cy + 210);
 
-      drawOverlayButton("next_level", "Start Level 2 (Enter)", LOGICAL_WIDTH / 2 - 115, cy + 264, 230, 46, true);
+      drawOverlayButton("next_level", `Start Level ${nextNum} (Enter)`, LOGICAL_WIDTH / 2 - 115, cy + 264, 230, 46, true);
     } else if (state.screen === STATES.VICTORY) {
       const totalHits = state.correctHits + state.wrongHits;
       const accuracy = totalHits > 0 ? Math.round((state.correctHits / totalHits) * 100) : 100;
@@ -1623,7 +1681,7 @@
     } else if (id === "resume_game") {
       state.screen = STATES.PLAYING;
     } else if (id === "next_level") {
-      startLevel(2, false);
+      startLevel(Math.min(3, state.level + 1), false);
     } else if (id === "retry_level") {
       startLevel(state.level, state.level === 1);
     }
@@ -1683,7 +1741,7 @@
       } else if (state.screen === STATES.PAUSED) {
         state.screen = STATES.PLAYING;
       } else if (state.screen === STATES.LEVEL_COMPLETE) {
-        startLevel(2, false);
+        startLevel(Math.min(3, state.level + 1), false);
       } else if (state.screen === STATES.GAME_OVER) {
         startLevel(state.level, state.level === 1);
       }
