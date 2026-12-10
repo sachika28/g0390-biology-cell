@@ -1560,6 +1560,25 @@
 
     ctx.save();
     ctx.translate(state.probe.x, state.probe.y);
+
+    if (state.screen === STATES.PLAYING && state.questionGraceTimer > 0) {
+      const gracePct = Math.min(1, state.questionGraceTimer / QUESTION_GRACE_SECONDS);
+      ctx.strokeStyle = "rgba(199, 123, 24, 0.72)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 13, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * gracePct);
+      ctx.stroke();
+    }
+
+    if (state.screen === STATES.PLAYING && state.probe.dashCooldown > 0) {
+      const dashReadyPct = 1 - Math.min(1, state.probe.dashCooldown / 2.2);
+      ctx.strokeStyle = "rgba(42, 157, 143, 0.55)";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * dashReadyPct);
+      ctx.stroke();
+    }
+
     ctx.rotate(state.probe.angle);
 
     if (state.probe.invulnTimer > 0) {
