@@ -1,0 +1,10 @@
+{
+  "name": "g0390-biology-cell",
+  "version": "1.2.0",
+  "description": "Educational 2D HTML5 Canvas game where you steer a probe inside a virtual cell to repair organelles.",
+  "private": true,
+  "scripts": {
+    "check": "node --check game.js",
+    "test": "node tests/game.test.js"
+  }
+}
