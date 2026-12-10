@@ -1199,16 +1199,24 @@
         ctx.fill();
         ctx.stroke();
 
-        ctx.strokeStyle = "rgba(199, 123, 24, 0.85)";
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = "rgba(199, 123, 24, 0.9)";
+        ctx.lineWidth = 4;
         ctx.beginPath();
-        ctx.arc(z.x, z.y, z.radius * (1 - z.progress * 0.7), 0, Math.PI * 2);
+        ctx.arc(z.x, z.y, z.radius + 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - z.progress));
         ctx.stroke();
+
+        ctx.fillStyle = "#c77b18";
+        ctx.beginPath();
+        ctx.arc(z.x, z.y - 16, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 14px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("!", z.x, z.y - 11);
 
         ctx.fillStyle = "#1b2a4a";
         ctx.font = "bold 14px Inter, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("SURGE SOON", z.x, z.y + 5);
+        ctx.fillText("SURGE SOON", z.x, z.y + 12);
         ctx.restore();
       } else {
         ctx.save();
@@ -1218,6 +1226,12 @@
         ctx.beginPath();
         ctx.arc(z.x, z.y, z.radius, 0, Math.PI * 2);
         ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = "#9a2c38";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(z.x, z.y, z.radius + 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - z.progress));
         ctx.stroke();
 
         ctx.fillStyle = "#1b2a4a";
