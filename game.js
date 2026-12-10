@@ -335,6 +335,7 @@
     stressZones: [],
     atpPickups: [],
     atpSpawnTimer: 6.0,
+    vesicles: [],
     particles: [],
     floatingTexts: [],
     ambientMotes: [],
@@ -498,6 +499,7 @@
     state.particles = [];
     state.floatingTexts = [];
     state.atpPickups = [];
+    state.vesicles = [];
     state.atpSpawnTimer = levelNum === 1 ? 8.0 : 5.0;
     state.redFlashTimer = 0;
     state.wrongAttemptsOnCurrent = 0;
@@ -609,6 +611,31 @@
     });
   }
 
+  function spawnVesicleCouriers(sourceOrg) {
+    const golgi = getOrganelleById("golgi") || { x: CELL_CENTER.x, y: CELL_CENTER.y };
+    const nucleus = getOrganelleById("nucleus") || { x: CELL_CENTER.x, y: CELL_CENTER.y };
+    const targets = sourceOrg.id === "golgi"
+      ? [
+          { x: CELL_CENTER.x + CELL_RADIUS.rx - 28, y: CELL_CENTER.y - 80 },
+          { x: CELL_CENTER.x + CELL_RADIUS.rx - 40, y: CELL_CENTER.y + 110 },
+        ]
+      : [golgi, nucleus];
+
+    targets.forEach((dest, idx) => {
+      state.vesicles.push({
+        sx: sourceOrg.x,
+        sy: sourceOrg.y,
+        tx: dest.x,
+        ty: dest.y,
+        cx: (sourceOrg.x + dest.x) / 2 + (idx % 2 === 0 ? -36 : 36),
+        cy: (sourceOrg.y + dest.y) / 2 - 42,
+        t: 0,
+        duration: 1.0 + idx * 0.2,
+        color: sourceOrg.color,
+      });
+    });
+  }
+
   function spawnAtpPickup() {
     if (state.atpPickups.length >= 2) return;
     for (let attempt = 0; attempt < 20; attempt++) {
@@ -701,6 +728,7 @@
       org.flashColor = "#2d8a56";
       org.flashTimer = 0.65;
       spawnParticles(org.x, org.y, "#2d8a56", 26, 175);
+      spawnVesicleCouriers(org);
       spawnFloatingText(org.x, org.y - org.radius - 8, `+${points} REPAIRED!`, "#1d6f42");
       setFeedback(`${org.name} stabilized! (${org.shortRole})`, "#1d6f42", 3.2);
       AudioFX.repair();
@@ -1009,6 +1037,14 @@
       p.vy *= 0.96;
       p.life -= dt;
       if (p.life <= 0) state.particles.splice(i, 1);
+    }
+
+    for (let i = state.vesicles.length - 1; i >= 0; i--) {
+      const v = state.vesicles[i];
+      v.t += dt / v.duration;
+      if (v.t >= 1) {
+        state.vesicles.splice(i, 1);
+      }
     }
 
     for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
@@ -1540,6 +1576,24 @@
     ctx.restore();
   }
 
+  function drawVesicles() {
+    for (const v of state.vesicles) {
+      const inv = 1 - v.t;
+      const vx = inv * inv * v.sx + 2 * inv * v.t * v.cx + v.t * v.t * v.tx;
+      const vy = inv * inv * v.sy + 2 * inv * v.t * v.cy + v.t * v.t * v.ty;
+      ctx.save();
+      ctx.globalAlpha = Math.sin(v.t * Math.PI);
+      ctx.fillStyle = v.color;
+      ctx.strokeStyle = "#1b2a4a";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(vx, vy, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
   function drawParticlesAndTexts() {
     for (const p of state.particles) {
       ctx.save();
@@ -1796,6 +1850,7 @@
       drawStressZones();
     }
     drawOrganelles();
+    drawVesicles();
     drawAtpPickups();
     if (LEVEL_CONFIGS[state.level].hazardsEnabled) {
       drawPathogens();
