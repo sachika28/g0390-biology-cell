@@ -1876,9 +1876,11 @@
 
       ctx.fillStyle = "#4b5d82";
       ctx.font = "500 14px Inter, sans-serif";
-      ctx.fillText("Move with WASD, Arrow Keys, or Click & Hold.", LOGICAL_WIDTH / 2, cy + 224);
+      ctx.fillText("Move with WASD, Arrow Keys, or Click & Hold.", LOGICAL_WIDTH / 2, cy + 218);
 
-      drawOverlayButton("start_game", "Start", LOGICAL_WIDTH / 2 - 95, cy + 260, 190, 46, true);
+      drawOverlayButton("start_game", "Start", LOGICAL_WIDTH / 2 - 220, cy + 256, 150, 46, true);
+      drawOverlayButton("start_lvl_2", "Level 2", LOGICAL_WIDTH / 2 - 55, cy + 256, 130, 46, false);
+      drawOverlayButton("start_lvl_3", "Level 3", LOGICAL_WIDTH / 2 + 90, cy + 256, 130, 46, false);
     } else if (state.screen === STATES.PAUSED) {
       ctx.fillStyle = "#1f3b6d";
       ctx.font = "800 14px Inter, sans-serif";
@@ -2064,8 +2066,13 @@
   }
 
   function handleOverlayAction(id) {
+    AudioFX.click();
     if (id === "start_game" || id === "play_again") {
       startLevel(1, true);
+    } else if (id === "start_lvl_2") {
+      startLevel(2, true);
+    } else if (id === "start_lvl_3") {
+      startLevel(3, true);
     } else if (id === "resume_game") {
       state.screen = STATES.PLAYING;
     } else if (id === "next_level") {
