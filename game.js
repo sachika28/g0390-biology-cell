@@ -315,6 +315,7 @@
     bestStreak: 0,
     correctHits: 0,
     wrongHits: 0,
+    missedTargetIds: new Set(),
     integrity: 100,
     timeLeft: 90,
     elapsed: 0,
@@ -536,6 +537,7 @@
       state.bestStreak = 0;
       state.correctHits = 0;
       state.wrongHits = 0;
+      state.missedTargetIds.clear();
     }
 
     if (cfg.queue) {
@@ -788,6 +790,7 @@
       const roleText = org.shortRole.charAt(0).toLowerCase() + org.shortRole.slice(1);
       state.wrongHits += 1;
       state.wrongAttemptsOnCurrent += 1;
+      state.missedTargetIds.add(targetId);
       state.redFlashTimer = 0.45;
       state.revealedIds.add(org.id);
       org.flashColor = "#c93b4b";
@@ -1870,18 +1873,32 @@
       ctx.font = "800 30px Inter, sans-serif";
       ctx.fillText("Virtual Cell Repaired!", LOGICAL_WIDTH / 2, cy + 90);
 
+      const missedNames = Array.from(state.missedTargetIds)
+        .map((id) => getOrganelleById(id)?.name)
+        .filter(Boolean);
+      const reviewLine =
+        missedNames.length > 0
+          ? `Review next time: ${missedNames.join(", ")}`
+          : "Zero missed organelles — mastery achieved!";
+
       ctx.fillStyle = "#1b2a4a";
       ctx.font = "600 16px Inter, sans-serif";
       ctx.fillText(
         state.isNewHighScore ? `Final Score: ${state.score} (NEW HIGH SCORE!)` : `Final Score: ${state.score}   |   Best: ${state.highScore}`,
         LOGICAL_WIDTH / 2,
-        cy + 142
+        cy + 138
       );
-      ctx.fillText(`Accuracy: ${accuracy}%   |   Best Streak: x${state.bestStreak}`, LOGICAL_WIDTH / 2, cy + 174);
-      ctx.fillText(`Remaining Cell Health: ${Math.round(state.integrity)}%`, LOGICAL_WIDTH / 2, cy + 206);
+      ctx.fillText(`Accuracy: ${accuracy}%   |   Best Streak: x${state.bestStreak}   |   Health: ${Math.round(state.integrity)}%`, LOGICAL_WIDTH / 2, cy + 170);
+      ctx.fillStyle = missedNames.length > 0 ? "#9a5b08" : "#2d8a56";
+      ctx.font = "600 14px Inter, sans-serif";
+      ctx.fillText(reviewLine, LOGICAL_WIDTH / 2, cy + 206, cardW - 48);
 
       drawOverlayButton("play_again", "Play Again (Enter)", LOGICAL_WIDTH / 2 - 115, cy + 258, 230, 46, true);
     } else if (state.screen === STATES.GAME_OVER) {
+      const missedNames = Array.from(state.missedTargetIds)
+        .map((id) => getOrganelleById(id)?.name)
+        .filter(Boolean);
+
       ctx.fillStyle = "#c93b4b";
       ctx.font = "800 14px Inter, sans-serif";
       ctx.fillText("CELLULAR FAILURE", LOGICAL_WIDTH / 2, cy + 48);
@@ -1892,11 +1909,16 @@
 
       ctx.fillStyle = "#c93b4b";
       ctx.font = "600 15px Inter, sans-serif";
-      ctx.fillText(state.failureReason || "Cell health dropped to 0%.", LOGICAL_WIDTH / 2, cy + 142);
+      ctx.fillText(state.failureReason || "Cell health dropped to 0%.", LOGICAL_WIDTH / 2, cy + 140, cardW - 48);
 
       ctx.fillStyle = "#4b5d82";
       ctx.font = "600 15px Inter, sans-serif";
-      ctx.fillText(`Reached Level ${state.level}   |   Final Score: ${state.score}`, LOGICAL_WIDTH / 2, cy + 186);
+      ctx.fillText(`Reached Level ${state.level}   |   Final Score: ${state.score}`, LOGICAL_WIDTH / 2, cy + 176);
+      if (missedNames.length > 0) {
+        ctx.fillStyle = "#9a5b08";
+        ctx.font = "600 14px Inter, sans-serif";
+        ctx.fillText(`Review organelles: ${missedNames.join(", ")}`, LOGICAL_WIDTH / 2, cy + 210, cardW - 48);
+      }
 
       drawOverlayButton("retry_level", `Retry Level ${state.level}`, LOGICAL_WIDTH / 2 - 220, cy + 258, 200, 46, true);
       drawOverlayButton("play_again", "Restart from Level 1", LOGICAL_WIDTH / 2 + 20, cy + 258, 200, 46, false);
