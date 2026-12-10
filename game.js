@@ -1909,6 +1909,22 @@
     if (LEVEL_CONFIGS[state.level].hazardsEnabled) {
       drawPathogens();
     }
+    if (state.screen === STATES.PLAYING && pointer.active) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(31, 59, 109, 0.35)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(state.probe.x, state.probe.y);
+      ctx.lineTo(pointer.x, pointer.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "rgba(31, 59, 109, 0.25)";
+      ctx.beginPath();
+      ctx.arc(pointer.x, pointer.y, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
     drawProbe();
     drawParticlesAndTexts();
     ctx.restore();
@@ -1973,6 +1989,14 @@
 
   window.addEventListener("pointerup", () => {
     pointer.active = false;
+  });
+
+  window.addEventListener("pointercancel", () => {
+    pointer.active = false;
+  });
+
+  canvas.addEventListener("dblclick", () => {
+    triggerProbeDash();
   });
 
   function triggerProbeDash() {

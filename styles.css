@@ -178,6 +178,7 @@ body {
   border-radius: 10px;
   background: var(--bg-page);
   cursor: crosshair;
+  touch-action: none;
 }
 
 /* Slim Right Panel */
