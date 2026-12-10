@@ -254,6 +254,9 @@
         playTone(660, 0.09, "sine", 0.12);
         setTimeout(() => playTone(880, 0.14, "triangle", 0.13), 65);
       },
+      dash: () => {
+        playTone(320, 0.14, "triangle", 0.1, 620);
+      },
       damage: () => {
         playTone(190, 0.22, "sawtooth", 0.13, 85);
       },
@@ -322,6 +325,8 @@
       radius: 30,
       angle: 0,
       invulnTimer: 0,
+      dashTimer: 0,
+      dashCooldown: 0,
       collisionCooldown: 0,
       trail: [],
     },
@@ -544,6 +549,8 @@
     state.probe.vy = 0;
     state.probe.angle = 0;
     state.probe.invulnTimer = 0;
+    state.probe.dashTimer = 0;
+    state.probe.dashCooldown = 0;
     state.probe.collisionCooldown = 0;
     state.probe.trail = [];
 
@@ -786,14 +793,18 @@
       ay /= inputLen;
     }
 
-    const accel = 1350;
-    const drag = 5.4;
+    if (state.probe.dashTimer > 0) state.probe.dashTimer = Math.max(0, state.probe.dashTimer - dt);
+    if (state.probe.dashCooldown > 0) state.probe.dashCooldown = Math.max(0, state.probe.dashCooldown - dt);
+
+    const isDashing = state.probe.dashTimer > 0;
+    const accel = isDashing ? 2400 : 1350;
+    const drag = isDashing ? 3.2 : 5.4;
     state.probe.vx += ax * accel * dt;
     state.probe.vy += ay * accel * dt;
     state.probe.vx -= state.probe.vx * drag * dt;
     state.probe.vy -= state.probe.vy * drag * dt;
 
-    const maxSpeed = 305;
+    const maxSpeed = isDashing ? 560 : 305;
     const speed = Math.hypot(state.probe.vx, state.probe.vy);
     if (speed > maxSpeed) {
       state.probe.vx = (state.probe.vx / speed) * maxSpeed;
@@ -1474,10 +1485,11 @@
 
     if (!blinkSkip) {
       // Flat thruster tail
-      ctx.fillStyle = "#e67e36";
+      const flameBoost = state.probe.dashTimer > 0 ? 12 : 0;
+      ctx.fillStyle = state.probe.dashTimer > 0 ? "#2a9d8f" : "#e67e36";
       ctx.beginPath();
       ctx.moveTo(-r + 4, -10);
-      ctx.lineTo(-r - 16 - Math.random() * 6, 0);
+      ctx.lineTo(-r - 16 - flameBoost - Math.random() * 6, 0);
       ctx.lineTo(-r + 4, 10);
       ctx.closePath();
       ctx.fill();
@@ -1830,6 +1842,32 @@
     pointer.active = false;
   });
 
+  function triggerProbeDash() {
+    if (state.screen !== STATES.PLAYING || state.probe.dashCooldown > 0) return;
+    let dx = 0;
+    let dy = 0;
+    if (keys.has("ArrowLeft") || keys.has("KeyA")) dx -= 1;
+    if (keys.has("ArrowRight") || keys.has("KeyD")) dx += 1;
+    if (keys.has("ArrowUp") || keys.has("KeyW")) dy -= 1;
+    if (keys.has("ArrowDown") || keys.has("KeyS")) dy += 1;
+
+    if (dx === 0 && dy === 0) {
+      dx = Math.cos(state.probe.angle);
+      dy = Math.sin(state.probe.angle);
+    } else {
+      const len = Math.hypot(dx, dy) || 1;
+      dx /= len;
+      dy /= len;
+    }
+
+    state.probe.vx = dx * 520;
+    state.probe.vy = dy * 520;
+    state.probe.dashTimer = 0.22;
+    state.probe.dashCooldown = 2.2;
+    spawnParticles(state.probe.x - dx * 16, state.probe.y - dy * 16, "#2a9d8f", 10, 110);
+    AudioFX.dash();
+  }
+
   window.addEventListener("keydown", (e) => {
     if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
       e.preventDefault();
@@ -1838,6 +1876,11 @@
 
     if (e.code === "KeyR") {
       startLevel(1, true);
+      return;
+    }
+
+    if (state.screen === STATES.PLAYING && (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "Space")) {
+      if (!e.repeat) triggerProbeDash();
       return;
     }
 
