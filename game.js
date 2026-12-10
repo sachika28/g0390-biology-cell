@@ -10,6 +10,7 @@
   const STATES = {
     MENU: "MENU",
     PLAYING: "PLAYING",
+    PAUSED: "PAUSED",
     LEVEL_COMPLETE: "LEVEL_COMPLETE",
     VICTORY: "VICTORY",
     GAME_OVER: "GAME_OVER",
@@ -1365,6 +1366,11 @@
       hudQuestionText.textContent = "Steer your probe into the right part of the cell. Wrong picks hurt cell health.";
       hudFeedback.textContent = "Click Start below to begin Level 1.";
       hudFeedback.style.color = "#4b5d82";
+    } else if (state.screen === STATES.PAUSED) {
+      hudQuestionTag.textContent = "PAUSED";
+      hudQuestionText.textContent = "Game paused. Press P or click Resume to continue.";
+      hudFeedback.textContent = "Timers and cell hazards are frozen while paused.";
+      hudFeedback.style.color = "#4b5d82";
     } else if (state.screen === STATES.LEVEL_COMPLETE) {
       hudQuestionTag.textContent = "LEVEL COMPLETE";
       hudQuestionText.textContent = "Level 1 stabilized! Ready for Level 2: Pathogen Surge.";
@@ -1443,6 +1449,22 @@
       ctx.fillText("Move with WASD, Arrow Keys, or Click & Hold.", LOGICAL_WIDTH / 2, cy + 224);
 
       drawOverlayButton("start_game", "Start", LOGICAL_WIDTH / 2 - 95, cy + 260, 190, 46, true);
+    } else if (state.screen === STATES.PAUSED) {
+      ctx.fillStyle = "#1f3b6d";
+      ctx.font = "800 14px Inter, sans-serif";
+      ctx.fillText("SIMULATION PAUSED", LOGICAL_WIDTH / 2, cy + 56);
+
+      ctx.fillStyle = "#1b2a4a";
+      ctx.font = "800 30px Inter, sans-serif";
+      ctx.fillText("Take a Breather", LOGICAL_WIDTH / 2, cy + 98);
+
+      ctx.fillStyle = "#4b5d82";
+      ctx.font = "600 15px Inter, sans-serif";
+      ctx.fillText(`Level ${state.level}   |   Score: ${state.score}   |   Cell Health: ${Math.round(state.integrity)}%`, LOGICAL_WIDTH / 2, cy + 154);
+      ctx.fillText("Press P or Escape anytime to pause or resume.", LOGICAL_WIDTH / 2, cy + 188);
+
+      drawOverlayButton("resume_game", "Resume (P)", LOGICAL_WIDTH / 2 - 205, cy + 254, 190, 46, true);
+      drawOverlayButton("play_again", "Restart Level 1", LOGICAL_WIDTH / 2 + 15, cy + 254, 190, 46, false);
     } else if (state.screen === STATES.LEVEL_COMPLETE) {
       ctx.fillStyle = "#2d8a56";
       ctx.font = "800 14px Inter, sans-serif";
@@ -1551,6 +1573,8 @@
   function handleOverlayAction(id) {
     if (id === "start_game" || id === "play_again") {
       startLevel(1, true);
+    } else if (id === "resume_game") {
+      state.screen = STATES.PLAYING;
     } else if (id === "next_level") {
       startLevel(2, false);
     } else if (id === "retry_level") {
@@ -1596,9 +1620,21 @@
       return;
     }
 
+    if (e.code === "KeyP" || e.code === "Escape") {
+      if (state.screen === STATES.PLAYING) {
+        pointer.active = false;
+        state.screen = STATES.PAUSED;
+      } else if (state.screen === STATES.PAUSED) {
+        state.screen = STATES.PLAYING;
+      }
+      return;
+    }
+
     if ((e.code === "Enter" || e.code === "Space") && state.screen !== STATES.PLAYING) {
       if (state.screen === STATES.MENU || state.screen === STATES.VICTORY) {
         startLevel(1, true);
+      } else if (state.screen === STATES.PAUSED) {
+        state.screen = STATES.PLAYING;
       } else if (state.screen === STATES.LEVEL_COMPLETE) {
         startLevel(2, false);
       } else if (state.screen === STATES.GAME_OVER) {
