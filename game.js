@@ -257,6 +257,12 @@
       dash: () => {
         playTone(320, 0.14, "triangle", 0.1, 620);
       },
+      dwellStart: () => {
+        playTone(440, 0.08, "sine", 0.08, 520);
+      },
+      dwellCancel: () => {
+        playTone(320, 0.07, "sine", 0.06, 240);
+      },
       damage: () => {
         playTone(190, 0.22, "sawtooth", 0.13, 85);
       },
@@ -923,6 +929,7 @@
       } else {
         state.dwellOrgId = activeDwellOrg.id;
         state.dwellTime = dt;
+        AudioFX.dwellStart();
       }
 
       if (state.dwellTime >= DWELL_REQUIRED_SECONDS) {
@@ -930,6 +937,9 @@
         if (state.screen !== STATES.PLAYING) return;
       }
     } else {
+      if (state.dwellOrgId && state.dwellTime > 0.08) {
+        AudioFX.dwellCancel();
+      }
       state.dwellOrgId = null;
       state.dwellTime = 0;
     }
