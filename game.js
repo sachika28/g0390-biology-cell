@@ -1139,12 +1139,14 @@
     ctx.fillStyle = "#fde4cf";
     ctx.fill();
 
-    // Pink plasma membrane border
-    ctx.lineWidth = 14;
-    ctx.strokeStyle = "#f3b5c4";
+    // Pink plasma membrane border (pulses when cell health <= 30%)
+    const lowHealth = state.integrity <= 30;
+    const lowPulse = lowHealth ? 0.5 + 0.5 * Math.sin(state.elapsed * 7) : 0;
+    ctx.lineWidth = lowHealth ? 14 + lowPulse * 4 : 14;
+    ctx.strokeStyle = lowHealth ? `rgba(201, 59, 75, ${0.28 + lowPulse * 0.2})` : "#f3b5c4";
     ctx.stroke();
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = state.integrity <= 30 ? "#c93b4b" : "#d45c7d";
+    ctx.lineWidth = lowHealth ? 4.5 + lowPulse * 1.5 : 4;
+    ctx.strokeStyle = lowHealth ? "#c93b4b" : "#d45c7d";
     ctx.stroke();
     ctx.restore();
 
