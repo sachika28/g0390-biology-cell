@@ -2158,6 +2158,7 @@
     if (e.code === "KeyM") {
       const muted = AudioFX.toggleMute();
       btnMute.textContent = muted ? "Sound: OFF" : "Sound: ON";
+      btnMute.setAttribute("aria-pressed", String(muted));
       if (!muted) AudioFX.click();
       return;
     }
@@ -2202,6 +2203,7 @@
   btnMute.addEventListener("click", () => {
     const muted = AudioFX.toggleMute();
     btnMute.textContent = muted ? "Sound: OFF" : "Sound: ON";
+    btnMute.setAttribute("aria-pressed", String(muted));
     if (!muted) AudioFX.click();
   });
 
@@ -2241,6 +2243,7 @@
   }
 
   btnMute.textContent = AudioFX.isMuted() ? "Sound: OFF" : "Sound: ON";
+  btnMute.setAttribute("aria-pressed", String(AudioFX.isMuted()));
 
   // Main animation loop
   let lastTime = performance.now();

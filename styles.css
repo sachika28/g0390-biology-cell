@@ -79,6 +79,13 @@ body {
   transform: translateY(0);
 }
 
+.ui-btn:focus-visible,
+.study-toggle:focus-visible,
+.fg-list li:focus-visible {
+  outline: 3px solid var(--accent-navy);
+  outline-offset: 2px;
+}
+
 .ui-btn.secondary {
   background: var(--bg-soft);
   color: var(--text-navy);
