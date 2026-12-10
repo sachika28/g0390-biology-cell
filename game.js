@@ -1452,6 +1452,23 @@
         ctx.fillStyle = isRepaired ? "#1d6f42" : "#1b2a4a";
         ctx.textAlign = "center";
         ctx.fillText(org.name, org.x, ly + 4);
+
+        if (state.screen === STATES.PLAYING && state.level === 1) {
+          const probeDist = Math.hypot(state.probe.x - org.x, state.probe.y - org.y);
+          if (probeDist <= org.radius + state.probe.radius + 40) {
+            ctx.font = "600 14px Inter, sans-serif";
+            const roleW = ctx.measureText(org.shortRole).width + 16;
+            const ry = org.y > 460 ? org.y - org.radius - 18 : ly + 28;
+            ctx.fillStyle = "#efe8dc";
+            ctx.strokeStyle = "#c8beae";
+            ctx.lineWidth = 1.2;
+            drawRoundedRect(org.x - roleW / 2, ry - 12, roleW, 22, 6);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#4b5d82";
+            ctx.fillText(org.shortRole, org.x, ry + 4);
+          }
+        }
         ctx.restore();
       }
     }
