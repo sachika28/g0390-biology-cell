@@ -26,7 +26,11 @@
       radius: 46,
       color: "#8b6bb7",
       shortRole: "Stores DNA & coordinates cell activities",
-      prompt: "DNA blueprint corrupted! Move to the control center that stores genetic material and directs cell activity.",
+      prompts: [
+        "DNA blueprint corrupted! Move to the control center that stores genetic material and directs cell activity.",
+        "Gene transcription has stalled! Reach the organelle holding chromosomes and coordinating cell growth.",
+        "Cell division signals are missing! Dock with the double-membraned command center storing DNA.",
+      ],
       tutorialHint: "Look in the center for the purple sphere containing the nucleolus.",
     },
     {
@@ -37,7 +41,11 @@
       radius: 40,
       color: "#e67e36",
       shortRole: "Generates ATP chemical energy",
-      prompt: "Cellular ATP power is failing! Repair the organelle that converts nutrients into usable ATP energy.",
+      prompts: [
+        "Cellular ATP power is failing! Repair the organelle that converts nutrients into usable ATP energy.",
+        "Aerobic respiration dropped! Reach the powerhouse organelle with folded inner membranes.",
+        "Energy reserves are depleted! Find the organelle producing ATP fuel for active transport.",
+      ],
       tutorialHint: "Look upper-left for the orange bean-shaped powerhouse with folded inner cristae.",
     },
     {
@@ -48,7 +56,11 @@
       radius: 40,
       color: "#2a9d8f",
       shortRole: "Folds proteins & synthesizes lipids",
-      prompt: "Unfolded proteins are backing up! Repair the folded membrane network that folds proteins and builds lipids.",
+      prompts: [
+        "Unfolded proteins are backing up! Repair the folded membrane network that folds proteins and builds lipids.",
+        "Lipid synthesis slowed down! Reach the interconnected membrane sheets that process proteins and fats.",
+        "Membrane building blocks are low! Find the folded network studded with ribosomes near the nucleus.",
+      ],
       tutorialHint: "Look lower-left for the teal layered ribbon network.",
     },
     {
@@ -59,7 +71,11 @@
       radius: 38,
       color: "#3b82c4",
       shortRole: "Synthesizes proteins from mRNA",
-      prompt: "Enzyme assembly halted! Locate the tiny paired structures that translate mRNA code into new proteins.",
+      prompts: [
+        "Enzyme assembly halted! Locate the tiny paired structures that translate mRNA code into new proteins.",
+        "Amino acid chains stopped linking! Reach the two-part molecular builders reading mRNA instructions.",
+        "Protein synthesis is offline! Find the small paired subunits that assemble polypeptides.",
+      ],
       tutorialHint: "Look upper-right for the blue twin-subunit protein builder cluster.",
     },
     {
@@ -70,7 +86,11 @@
       radius: 40,
       color: "#4c9f5b",
       shortRole: "Modifies, sorts & ships vesicles",
-      prompt: "Cargo shipments stalled! Repair the stacked membrane sacs that sort, modify, and package proteins into vesicles.",
+      prompts: [
+        "Cargo shipments stalled! Repair the stacked membrane sacs that sort, modify, and package proteins into vesicles.",
+        "Secretory vesicles aren't budding! Reach the layered sacs that label and route proteins to destinations.",
+        "Cellular shipping is backed up! Find the stacked flat sacs that package molecules for export.",
+      ],
       tutorialHint: "Look lower-right for the green stacked sacs with budding droplets.",
     },
     {
@@ -81,7 +101,11 @@
       radius: 36,
       color: "#d95384",
       shortRole: "Digests waste & damaged debris",
-      prompt: "Cellular debris is piling up! Move to the enzyme-filled recycling sac that breaks down waste.",
+      prompts: [
+        "Cellular debris is piling up! Move to the enzyme-filled recycling sac that breaks down waste.",
+        "Worn-out organelles need recycling! Reach the acidic digestive sac that clears damaged parts.",
+        "Toxin breakdown slowed! Find the enzyme-rich vesicle responsible for cellular cleanup.",
+      ],
       tutorialHint: "Look bottom-center for the rose-pink sphere filled with digestive granules.",
     },
   ];
@@ -277,6 +301,7 @@
     ignoredOrganelles: new Set(),
     failureReason: "",
     repairQueue: [],
+    promptQueue: [],
     repairIndex: 0,
     repairedIds: new Set(),
     revealedIds: new Set(),
@@ -493,6 +518,17 @@
       }
       state.repairQueue = base.slice(0, targetLen);
     }
+
+    const usedPromptCount = {};
+    state.promptQueue = state.repairQueue.map((orgId, idx) => {
+      const def = ORGANELLE_DEFS.find((o) => o.id === orgId);
+      if (!def || !def.prompts || !def.prompts.length) return "";
+      if (levelNum === 1 && idx < def.prompts.length) return def.prompts[0];
+      const count = usedPromptCount[orgId] || 0;
+      usedPromptCount[orgId] = count + 1;
+      const offset = (count + Math.floor(Math.random() * def.prompts.length)) % def.prompts.length;
+      return def.prompts[offset];
+    });
 
     state.probe.x = 110;
     state.probe.y = CELL_CENTER.y;
@@ -1444,8 +1480,9 @@
     const targetOrg = targetId ? getOrganelleById(targetId) : null;
 
     if (state.screen === STATES.PLAYING && targetOrg) {
+      const activePrompt = state.promptQueue[state.repairIndex] || targetOrg.prompts[0];
       hudQuestionTag.textContent = "QUESTION";
-      hudQuestionText.textContent = targetOrg.prompt;
+      hudQuestionText.textContent = activePrompt;
 
       if (state.feedback.timer > 0) {
         hudFeedback.textContent = state.feedback.text;
