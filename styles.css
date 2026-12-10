@@ -372,6 +372,39 @@ body {
   color: var(--text-muted);
 }
 
+@media (max-height: 780px) {
+  .app-shell {
+    padding: 6px 12px;
+    gap: 6px;
+  }
+  .top-bar {
+    padding: 6px 12px;
+  }
+  .question-banner {
+    padding: 7px 14px;
+    gap: 2px;
+  }
+  .q-prompt {
+    font-size: 1.15rem;
+  }
+  #game-canvas {
+    width: min(100%, calc((100vh - 175px) * 1024 / 620));
+  }
+  .stats-card,
+  .guide-card {
+    padding: 9px 12px;
+  }
+  .fg-list {
+    gap: 5px;
+  }
+}
+
+@media (max-width: 1120px) {
+  .main-layout {
+    grid-template-columns: 1fr 248px;
+  }
+}
+
 @media (max-width: 920px) {
   body {
     overflow: auto;
