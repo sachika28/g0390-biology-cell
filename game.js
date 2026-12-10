@@ -849,7 +849,12 @@
     state.probe.y += state.probe.vy * dt;
 
     if (speed > 18) {
-      state.probe.angle = Math.atan2(state.probe.vy, state.probe.vx);
+      const targetAngle = Math.atan2(state.probe.vy, state.probe.vx);
+      const diff = Math.atan2(
+        Math.sin(targetAngle - state.probe.angle),
+        Math.cos(targetAngle - state.probe.angle)
+      );
+      state.probe.angle += diff * Math.min(1, dt * 14);
     }
 
     // Clamp probe cleanly inside the elliptical plasma membrane
