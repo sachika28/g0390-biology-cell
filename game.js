@@ -205,8 +205,14 @@
 
   // Synthesized Web Audio sound effects (zero external dependencies)
   const AudioFX = (() => {
+    const MUTE_KEY = "g0390_biology_cell_muted_v1";
     let audioCtx = null;
     let muted = false;
+    try {
+      muted = window.localStorage.getItem(MUTE_KEY) === "1";
+    } catch {
+      muted = false;
+    }
 
     function ensureContext() {
       if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
@@ -243,7 +249,15 @@
       isMuted: () => muted,
       toggleMute: () => {
         muted = !muted;
+        try {
+          window.localStorage.setItem(MUTE_KEY, muted ? "1" : "0");
+        } catch {
+          // Ignore storage errors
+        }
         return muted;
+      },
+      click: () => {
+        playTone(540, 0.05, "sine", 0.07);
       },
       repair: () => {
         playTone(523.25, 0.12, "triangle", 0.14);
@@ -2032,7 +2046,15 @@
     keys.add(e.code);
 
     if (e.code === "KeyR") {
+      AudioFX.click();
       startLevel(1, true);
+      return;
+    }
+
+    if (e.code === "KeyM") {
+      const muted = AudioFX.toggleMute();
+      btnMute.textContent = muted ? "Sound: OFF" : "Sound: ON";
+      if (!muted) AudioFX.click();
       return;
     }
 
@@ -2069,13 +2091,17 @@
   });
 
   btnRestart.addEventListener("click", () => {
+    AudioFX.click();
     startLevel(1, true);
   });
 
   btnMute.addEventListener("click", () => {
     const muted = AudioFX.toggleMute();
     btnMute.textContent = muted ? "Sound: OFF" : "Sound: ON";
+    if (!muted) AudioFX.click();
   });
+
+  btnMute.textContent = AudioFX.isMuted() ? "Sound: OFF" : "Sound: ON";
 
   // Main animation loop
   let lastTime = performance.now();
