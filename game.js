@@ -250,6 +250,10 @@
         setTimeout(() => playTone(659.25, 0.14, "triangle", 0.14), 70);
         setTimeout(() => playTone(783.99, 0.22, "sine", 0.16), 140);
       },
+      pickup: () => {
+        playTone(660, 0.09, "sine", 0.12);
+        setTimeout(() => playTone(880, 0.14, "triangle", 0.13), 65);
+      },
       damage: () => {
         playTone(190, 0.22, "sawtooth", 0.13, 85);
       },
@@ -324,6 +328,8 @@
     organelles: [],
     pathogens: [],
     stressZones: [],
+    atpPickups: [],
+    atpSpawnTimer: 6.0,
     particles: [],
     floatingTexts: [],
     ambientMotes: [],
@@ -486,6 +492,8 @@
     state.revealedIds.clear();
     state.particles = [];
     state.floatingTexts = [];
+    state.atpPickups = [];
+    state.atpSpawnTimer = levelNum === 1 ? 8.0 : 5.0;
     state.redFlashTimer = 0;
     state.wrongAttemptsOnCurrent = 0;
     state.questionGraceTimer = QUESTION_GRACE_SECONDS;
@@ -547,6 +555,7 @@
       state.pathogens = [];
       state.stressZones = [];
     }
+    spawnAtpPickup();
 
     setFeedback(
       levelNum === 1
@@ -591,6 +600,30 @@
       life: 1.15,
       maxLife: 1.15,
     });
+  }
+
+  function spawnAtpPickup() {
+    if (state.atpPickups.length >= 2) return;
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const a = Math.random() * Math.PI * 2;
+      const dist = 0.25 + Math.random() * 0.58;
+      const px = CELL_CENTER.x + Math.cos(a) * (CELL_RADIUS.rx - 70) * dist;
+      const py = CELL_CENTER.y + Math.sin(a) * (CELL_RADIUS.ry - 65) * dist;
+      const tooCloseToOrg = state.organelles.some(
+        (org) => Math.hypot(px - org.x, py - org.y) < org.radius + 44
+      );
+      const tooCloseToProbe = Math.hypot(px - state.probe.x, py - state.probe.y) < 95;
+      if (!tooCloseToOrg && !tooCloseToProbe) {
+        state.atpPickups.push({
+          x: px,
+          y: py,
+          radius: 17,
+          bobPhase: Math.random() * Math.PI * 2,
+          life: 15.0,
+        });
+        return;
+      }
+    }
   }
 
   function getCurrentTargetId() {
@@ -797,6 +830,30 @@
 
     if (state.probe.invulnTimer > 0) state.probe.invulnTimer = Math.max(0, state.probe.invulnTimer - dt);
     if (state.questionGraceTimer > 0) state.questionGraceTimer = Math.max(0, state.questionGraceTimer - dt);
+
+    // ATP energy pickup spawning and collection
+    state.atpSpawnTimer -= dt;
+    if (state.atpSpawnTimer <= 0) {
+      spawnAtpPickup();
+      state.atpSpawnTimer = state.level === 1 ? 11.0 : 8.5;
+    }
+    for (let i = state.atpPickups.length - 1; i >= 0; i--) {
+      const atp = state.atpPickups[i];
+      atp.bobPhase += dt * 3.2;
+      atp.life -= dt;
+      if (atp.life <= 0) {
+        state.atpPickups.splice(i, 1);
+        continue;
+      }
+      if (Math.hypot(state.probe.x - atp.x, state.probe.y - atp.y) <= atp.radius + state.probe.radius) {
+        state.integrity = Math.min(100, state.integrity + 5);
+        state.score += 40;
+        spawnParticles(atp.x, atp.y, "#e67e36", 14, 130);
+        spawnFloatingText(atp.x, atp.y - 16, "+5% ATP  +40", "#9a5b08");
+        AudioFX.pickup();
+        state.atpPickups.splice(i, 1);
+      }
+    }
 
     // Organelle animations, exit tracking for ignored organelles, and 0.5s dwell answer detection
     let activeDwellOrg = null;
@@ -1329,6 +1386,27 @@
     }
   }
 
+  function drawAtpPickups() {
+    for (const atp of state.atpPickups) {
+      const by = atp.y + Math.sin(atp.bobPhase) * 4;
+      const alpha = atp.life < 2.5 ? Math.max(0.25, atp.life / 2.5) : 1;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = "#f6c453";
+      ctx.strokeStyle = "#9a5b08";
+      ctx.lineWidth = 2.4;
+      drawRoundedRect(atp.x - 22, by - 13, 44, 26, 13);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#1b2a4a";
+      ctx.font = "800 14px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("ATP", atp.x, by + 5);
+      ctx.restore();
+    }
+  }
+
   function drawPathogens() {
     for (const p of state.pathogens) {
       ctx.save();
@@ -1682,6 +1760,7 @@
       drawStressZones();
     }
     drawOrganelles();
+    drawAtpPickups();
     if (LEVEL_CONFIGS[state.level].hazardsEnabled) {
       drawPathogens();
     }
