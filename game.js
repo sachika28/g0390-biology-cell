@@ -1318,7 +1318,10 @@
         ctx.restore();
       }
 
-      const shapeScale = isPulsingCorrect ? 1 + Math.sin(state.elapsed * 6.5) * 0.08 : 1;
+      const idleBreath = 1 + Math.sin(org.pulsePhase) * 0.025;
+      const shapeScale = isPulsingCorrect
+        ? 1 + Math.sin(state.elapsed * 6.5) * 0.08
+        : idleBreath;
       drawOrganelleShape(org, shapeScale);
 
       // Filling ring during 0.5s dwell inside an eligible organelle
