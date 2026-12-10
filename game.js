@@ -169,6 +169,7 @@
   const hudBestScore = document.getElementById("hud-best-score");
   const hudTimerCell = document.getElementById("hud-timer-cell");
   const hudTimer = document.getElementById("hud-timer");
+  const fieldGuideList = document.getElementById("field-guide-list");
 
   const STORAGE_KEY = "g0390_biology_cell_stats_v1";
 
@@ -327,6 +328,7 @@
     dwellOrgId: null,
     dwellTime: 0,
     ignoredOrganelles: new Set(),
+    highlightedOrgId: null,
     failureReason: "",
     repairQueue: [],
     promptQueue: [],
@@ -1432,6 +1434,21 @@
         : idleBreath;
       drawOrganelleShape(org, shapeScale);
 
+      // Highlight pointer ring from interactive Field Guide
+      if (
+        state.highlightedOrgId === org.id &&
+        (cfg.showLabels || state.revealedIds.has(org.id))
+      ) {
+        ctx.save();
+        ctx.strokeStyle = "#1f3b6d";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.arc(org.x, org.y, org.radius + 14, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // Filling ring during 0.5s dwell inside an eligible organelle
       if (state.screen === STATES.PLAYING && state.dwellOrgId === org.id && state.dwellTime > 0) {
         const dwellPct = Math.max(0, Math.min(1, state.dwellTime / DWELL_REQUIRED_SECONDS));
@@ -2178,6 +2195,31 @@
     btnMute.textContent = muted ? "Sound: OFF" : "Sound: ON";
     if (!muted) AudioFX.click();
   });
+
+  if (fieldGuideList) {
+    const items = fieldGuideList.querySelectorAll("li[data-org]");
+    items.forEach((item) => {
+      item.addEventListener("mouseenter", () => {
+        state.highlightedOrgId = item.dataset.org;
+      });
+      item.addEventListener("mouseleave", () => {
+        if (!item.classList.contains("active")) {
+          state.highlightedOrgId = null;
+        }
+      });
+      item.addEventListener("click", () => {
+        const wasActive = item.classList.contains("active");
+        items.forEach((el) => el.classList.remove("active"));
+        if (!wasActive) {
+          item.classList.add("active");
+          state.highlightedOrgId = item.dataset.org;
+        } else {
+          state.highlightedOrgId = null;
+        }
+        AudioFX.click();
+      });
+    });
+  }
 
   btnMute.textContent = AudioFX.isMuted() ? "Sound: OFF" : "Sound: ON";
 
