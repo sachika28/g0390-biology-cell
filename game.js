@@ -1077,6 +1077,27 @@
     ctx.stroke();
     ctx.restore();
 
+    // Subtle cytoskeleton microtubule filaments inside the peach cytoplasm
+    ctx.save();
+    ctx.strokeStyle = "rgba(212, 92, 125, 0.16)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 6]);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + 0.25;
+      const ctrlA = a + 0.18;
+      const sx = CELL_CENTER.x + Math.cos(a) * 52;
+      const sy = CELL_CENTER.y + Math.sin(a) * 44;
+      const cx = CELL_CENTER.x + Math.cos(ctrlA) * (CELL_RADIUS.rx * 0.52);
+      const cy = CELL_CENTER.y + Math.sin(ctrlA) * (CELL_RADIUS.ry * 0.52);
+      const ex = CELL_CENTER.x + Math.cos(a) * (CELL_RADIUS.rx - 22);
+      const ey = CELL_CENTER.y + Math.sin(a) * (CELL_RADIUS.ry - 22);
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.quadraticCurveTo(cx, cy, ex, ey);
+      ctx.stroke();
+    }
+    ctx.restore();
+
     // Subtle cytoplasmic particles
     for (const m of state.ambientMotes) {
       ctx.fillStyle = `rgba(212, 92, 125, ${Math.min(0.22, m.alpha)})`;
