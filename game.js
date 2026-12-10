@@ -736,6 +736,9 @@
       spawnParticles(org.x, org.y, "#2d8a56", 26, 175);
       spawnVesicleCouriers(org);
       spawnFloatingText(org.x, org.y - org.radius - 8, `+${points} REPAIRED!`, "#1d6f42");
+      if (state.streak >= 3) {
+        spawnFloatingText(org.x, org.y - org.radius - 30, `STREAK x${state.streak}!`, "#9a5b08");
+      }
       setFeedback(`${org.name} stabilized! (${org.shortRole})`, "#1d6f42", 3.2);
       AudioFX.repair();
 
