@@ -1864,6 +1864,14 @@
     } else if (state.screen === STATES.VICTORY) {
       const totalHits = state.correctHits + state.wrongHits;
       const accuracy = totalHits > 0 ? Math.round((state.correctHits / totalHits) * 100) : 100;
+      const grade =
+        accuracy >= 95 && state.integrity >= 85
+          ? "S"
+          : accuracy >= 85 && state.integrity >= 65
+          ? "A"
+          : accuracy >= 70
+          ? "B"
+          : "C";
 
       ctx.fillStyle = "#2d8a56";
       ctx.font = "800 14px Inter, sans-serif";
@@ -1872,6 +1880,19 @@
       ctx.fillStyle = "#1b2a4a";
       ctx.font = "800 30px Inter, sans-serif";
       ctx.fillText("Virtual Cell Repaired!", LOGICAL_WIDTH / 2, cy + 90);
+
+      // Grade badge
+      ctx.save();
+      ctx.fillStyle = grade === "S" ? "#f6c453" : grade === "A" ? "#4c9f5b" : "#3b82c4";
+      ctx.strokeStyle = "#1b2a4a";
+      ctx.lineWidth = 2;
+      drawRoundedRect(cx + cardW - 84, cy + 28, 56, 56, 12);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = grade === "S" ? "#1b2a4a" : "#ffffff";
+      ctx.font = "800 28px Inter, sans-serif";
+      ctx.fillText(grade, cx + cardW - 56, cy + 66);
+      ctx.restore();
 
       const missedNames = Array.from(state.missedTargetIds)
         .map((id) => getOrganelleById(id)?.name)
